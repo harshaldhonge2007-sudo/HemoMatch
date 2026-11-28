@@ -2,6 +2,7 @@ package com.discrete.blooddonation.service;
 
 import com.discrete.blooddonation.dto.BenchmarkResponse;
 import com.discrete.blooddonation.dto.MatchingResponse;
+import com.discrete.blooddonation.dto.MatchingWeights;
 import com.discrete.blooddonation.model.BloodGroup;
 import com.discrete.blooddonation.model.Donor;
 import com.discrete.blooddonation.model.LocationMode;
@@ -34,18 +35,21 @@ public class MatchingService {
     private final BloodCompatibilityService bloodCompatibilityService;
     private final CityDistanceService cityDistanceService;
     private final HopcroftKarpMatcher hopcroftKarpMatcher;
+    private final HungarianMatcher hungarianMatcher;
 
     public MatchingService(DonorRepository donorRepository,
                            RecipientRepository recipientRepository,
                            BloodCompatibilityService bloodCompatibilityService) {
-        this(donorRepository, recipientRepository, bloodCompatibilityService, new CityDistanceService(), new HopcroftKarpMatcher());
+        this(donorRepository, recipientRepository, bloodCompatibilityService,
+                new CityDistanceService(), new HopcroftKarpMatcher(), new HungarianMatcher());
     }
 
     public MatchingService(DonorRepository donorRepository,
                            RecipientRepository recipientRepository,
                            BloodCompatibilityService bloodCompatibilityService,
                            CityDistanceService cityDistanceService) {
-        this(donorRepository, recipientRepository, bloodCompatibilityService, cityDistanceService, new HopcroftKarpMatcher());
+        this(donorRepository, recipientRepository, bloodCompatibilityService,
+                cityDistanceService, new HopcroftKarpMatcher(), new HungarianMatcher());
     }
 
     @Autowired
@@ -53,37 +57,52 @@ public class MatchingService {
                            RecipientRepository recipientRepository,
                            BloodCompatibilityService bloodCompatibilityService,
                            CityDistanceService cityDistanceService,
-                           HopcroftKarpMatcher hopcroftKarpMatcher) {
+                           HopcroftKarpMatcher hopcroftKarpMatcher,
+                           HungarianMatcher hungarianMatcher) {
         this.donorRepository = donorRepository;
         this.recipientRepository = recipientRepository;
         this.bloodCompatibilityService = bloodCompatibilityService;
         this.cityDistanceService = cityDistanceService;
         this.hopcroftKarpMatcher = hopcroftKarpMatcher;
+        this.hungarianMatcher = hungarianMatcher;
     }
 
     /**
      * Executes Kuhn's Maximum Bipartite Matching algorithm (default maxKm = 250 in PREFERRED mode).
      */
     public MatchingResponse computeMaximumMatching(LocationMode locationMode, boolean orderByUrgency, List<String> recipientIds) {
-        return computeMaximumMatching(locationMode, orderByUrgency, recipientIds, CityDistanceService.DEFAULT_MAX_KM, MatchingAlgorithm.KUHN);
+        return computeMaximumMatching(locationMode, orderByUrgency, recipientIds, CityDistanceService.DEFAULT_MAX_KM, MatchingAlgorithm.KUHN, null);
     }
 
     /**
      * Executes Kuhn's Maximum Bipartite Matching algorithm with optional maxKm filter.
      */
     public MatchingResponse computeMaximumMatching(LocationMode locationMode, boolean orderByUrgency, List<String> recipientIds, Double maxKm) {
-        return computeMaximumMatching(locationMode, orderByUrgency, recipientIds, maxKm, MatchingAlgorithm.KUHN);
+        return computeMaximumMatching(locationMode, orderByUrgency, recipientIds, maxKm, MatchingAlgorithm.KUHN, null);
     }
 
     /**
-     * Executes Maximum Bipartite Matching using the specified algorithm (KUHN default, or HOPCROFT_KARP).
+     * Executes Maximum Bipartite Matching using the specified algorithm (KUHN default, HOPCROFT_KARP, or HUNGARIAN).
      */
     public MatchingResponse computeMaximumMatching(LocationMode locationMode,
                                                    boolean orderByUrgency,
                                                    List<String> recipientIds,
                                                    Double maxKm,
                                                    MatchingAlgorithm algorithm) {
+        return computeMaximumMatching(locationMode, orderByUrgency, recipientIds, maxKm, algorithm, null);
+    }
+
+    /**
+     * Executes Maximum Bipartite Matching with full configuration (algorithm, maxKm, and objective weights).
+     */
+    public MatchingResponse computeMaximumMatching(LocationMode locationMode,
+                                                   boolean orderByUrgency,
+                                                   List<String> recipientIds,
+                                                   Double maxKm,
+                                                   MatchingAlgorithm algorithm,
+                                                   MatchingWeights weights) {
         MatchingAlgorithm algo = algorithm != null ? algorithm : MatchingAlgorithm.KUHN;
+        MatchingWeights effectiveWeights = weights != null ? weights : MatchingWeights.defaults();
         LocationMode mode = locationMode != null ? locationMode : LocationMode.PREFERRED;
         double effectiveMaxKm = (maxKm != null && maxKm >= 0) ? maxKm : CityDistanceService.DEFAULT_MAX_KM;
 
@@ -159,12 +178,34 @@ public class MatchingService {
         Map<String, String> donorMatch = new HashMap<>();
         List<String> traceLog = new ArrayList<>();
         List<MatchingResponse.PhaseTraceEntry> phaseTrace = null;
+        MatchingResponse.DualVariables dualVariables = null;
+        MatchingResponse.CostMatrixData costMatrix = null;
         int matchesFound = 0;
         long[] operationCount = new long[]{0L};
         double elapsedMs;
         String complexityAnalysis;
 
-        if (algo == MatchingAlgorithm.HOPCROFT_KARP) {
+        if (algo == MatchingAlgorithm.HUNGARIAN) {
+            // Sort availableDonors deterministically by ID for stable matrix column ordering
+            List<Donor> sortedDonors = new ArrayList<>(availableDonors);
+            sortedDonors.sort(Comparator.comparing(Donor::getDonorId));
+
+            HungarianMatcher.Result hResult = hungarianMatcher.match(
+                    targetRecipients, sortedDonors, mode, effectiveMaxKm, effectiveWeights,
+                    bloodCompatibilityService, cityDistanceService);
+            donorMatch.putAll(hResult.getDonorToRecipient());
+            matchesFound = hResult.getMatchingSize();
+            traceLog = hResult.getTraceLogs();
+            dualVariables = hResult.getDualVariables();
+            costMatrix = hResult.getCostMatrix();
+            operationCount[0] = hResult.getOperationCount();
+            elapsedMs = hResult.getElapsedMs();
+
+            complexityAnalysis = "Algorithm: Hungarian (Kuhn-Munkres) Maximum-Weight Bipartite Matching with Cardinality-First Objective.\n" +
+                    "Time Complexity: O(n^3), where n = max(|R|, |D|) after rectangular padding.\n" +
+                    "Space Complexity: O(n^2) for the cost/weight matrix and dual potentials (u, v).\n" +
+                    "Operations Executed: " + operationCount[0] + ".";
+        } else if (algo == MatchingAlgorithm.HOPCROFT_KARP) {
             List<String> donorIds = availableDonors.stream().map(Donor::getDonorId).collect(Collectors.toList());
             List<String> targetRecipientIds = targetRecipients.stream().map(Recipient::getRecipientId).collect(Collectors.toList());
             Map<String, List<String>> donorAdj = buildDonorAdjacency(donorIds, targetRecipients, adj);
@@ -220,10 +261,11 @@ public class MatchingService {
                     "Operations Executed: " + operationCount[0] + ".";
         }
 
-        // Construct matched pairs response
+        // Construct matched pairs response with full weight breakdown
         List<MatchingResponse.MatchedPair> matchedPairs = new ArrayList<>();
         Set<String> matchedRecipientIds = new HashSet<>();
         Set<String> matchedDonorIds = new HashSet<>();
+        double totalWeight = 0.0;
 
         for (Map.Entry<String, String> entry : donorMatch.entrySet()) {
             String dId = entry.getKey();
@@ -232,9 +274,10 @@ public class MatchingService {
             Donor d = donorMap.get(dId);
             Recipient r = recipientMap.get(rId);
             boolean sameCity = d.getCity().equalsIgnoreCase(r.getCity());
-            double distanceKm = cityDistanceService.getDistanceKm(d.getCity(), r.getCity());
+            HungarianMatcher.EdgeEvaluation ev = hungarianMatcher.evaluateEdge(
+                    d, r, mode, effectiveMaxKm, effectiveWeights, bloodCompatibilityService, cityDistanceService);
 
-            matchedPairs.add(new MatchingResponse.MatchedPair(
+            MatchingResponse.MatchedPair pair = new MatchingResponse.MatchedPair(
                     r.getRecipientId(),
                     r.getName(),
                     r.getRequiredBloodGroup().getLabel(),
@@ -245,9 +288,18 @@ public class MatchingService {
                     d.getBloodGroup().getLabel(),
                     d.getCity(),
                     sameCity,
-                    distanceKm
-            ));
+                    ev.distanceKm
+            );
+            pair.setUrgencyScore(ev.urgencyScore);
+            pair.setScarcityScore(ev.scarcityScore);
+            pair.setProximityScore(ev.proximityScore);
+            pair.setUrgencyComponent(ev.urgencyComponent);
+            pair.setScarcityComponent(ev.scarcityComponent);
+            pair.setProximityComponent(ev.proximityComponent);
+            pair.setEdgeWeight(ev.totalWeight);
+            totalWeight += ev.totalWeight;
 
+            matchedPairs.add(pair);
             matchedRecipientIds.add(rId);
             matchedDonorIds.add(dId);
         }
@@ -283,6 +335,10 @@ public class MatchingService {
         response.setPhaseTrace(phaseTrace);
         response.setOperationCount(operationCount[0]);
         response.setElapsedMs(elapsedMs);
+        response.setTotalWeight(totalWeight);
+        response.setWeightsUsed(effectiveWeights);
+        response.setDualVariables(dualVariables);
+        response.setCostMatrix(costMatrix);
 
         return response;
     }

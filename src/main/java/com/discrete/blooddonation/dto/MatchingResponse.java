@@ -18,6 +18,13 @@ public class MatchingResponse {
         private String donorCity;
         private boolean sameCity;
         private double distanceKm;
+        private double urgencyScore;
+        private double scarcityScore;
+        private double proximityScore;
+        private double urgencyComponent;
+        private double scarcityComponent;
+        private double proximityComponent;
+        private double edgeWeight;
 
         public MatchedPair() {
         }
@@ -130,6 +137,165 @@ public class MatchingResponse {
         public void setDistanceKm(double distanceKm) {
             this.distanceKm = distanceKm;
         }
+
+        public double getUrgencyScore() {
+            return urgencyScore;
+        }
+
+        public void setUrgencyScore(double urgencyScore) {
+            this.urgencyScore = urgencyScore;
+        }
+
+        public double getScarcityScore() {
+            return scarcityScore;
+        }
+
+        public void setScarcityScore(double scarcityScore) {
+            this.scarcityScore = scarcityScore;
+        }
+
+        public double getProximityScore() {
+            return proximityScore;
+        }
+
+        public void setProximityScore(double proximityScore) {
+            this.proximityScore = proximityScore;
+        }
+
+        public double getUrgencyComponent() {
+            return urgencyComponent;
+        }
+
+        public void setUrgencyComponent(double urgencyComponent) {
+            this.urgencyComponent = urgencyComponent;
+        }
+
+        public double getScarcityComponent() {
+            return scarcityComponent;
+        }
+
+        public void setScarcityComponent(double scarcityComponent) {
+            this.scarcityComponent = scarcityComponent;
+        }
+
+        public double getProximityComponent() {
+            return proximityComponent;
+        }
+
+        public void setProximityComponent(double proximityComponent) {
+            this.proximityComponent = proximityComponent;
+        }
+
+        public double getEdgeWeight() {
+            return edgeWeight;
+        }
+
+        public void setEdgeWeight(double edgeWeight) {
+            this.edgeWeight = edgeWeight;
+        }
+    }
+
+    public static class DualVariables {
+        private java.util.Map<String, Double> u;
+        private java.util.Map<String, Double> v;
+
+        public DualVariables() {
+        }
+
+        public DualVariables(java.util.Map<String, Double> u, java.util.Map<String, Double> v) {
+            this.u = u;
+            this.v = v;
+        }
+
+        public java.util.Map<String, Double> getU() {
+            return u;
+        }
+
+        public void setU(java.util.Map<String, Double> u) {
+            this.u = u;
+        }
+
+        public java.util.Map<String, Double> getV() {
+            return v;
+        }
+
+        public void setV(java.util.Map<String, Double> v) {
+            this.v = v;
+        }
+    }
+
+    public static class CostMatrixData {
+        private List<String> recipientIds;
+        private List<String> donorIds;
+        private double[][] weights;
+        private double[][] costs;
+        private boolean[][] compatible;
+        private double cardinalityBonus;
+
+        public CostMatrixData() {
+        }
+
+        public CostMatrixData(List<String> recipientIds,
+                              List<String> donorIds,
+                              double[][] weights,
+                              double[][] costs,
+                              boolean[][] compatible,
+                              double cardinalityBonus) {
+            this.recipientIds = recipientIds;
+            this.donorIds = donorIds;
+            this.weights = weights;
+            this.costs = costs;
+            this.compatible = compatible;
+            this.cardinalityBonus = cardinalityBonus;
+        }
+
+        public List<String> getRecipientIds() {
+            return recipientIds;
+        }
+
+        public void setRecipientIds(List<String> recipientIds) {
+            this.recipientIds = recipientIds;
+        }
+
+        public List<String> getDonorIds() {
+            return donorIds;
+        }
+
+        public void setDonorIds(List<String> donorIds) {
+            this.donorIds = donorIds;
+        }
+
+        public double[][] getWeights() {
+            return weights;
+        }
+
+        public void setWeights(double[][] weights) {
+            this.weights = weights;
+        }
+
+        public double[][] getCosts() {
+            return costs;
+        }
+
+        public void setCosts(double[][] costs) {
+            this.costs = costs;
+        }
+
+        public boolean[][] getCompatible() {
+            return compatible;
+        }
+
+        public void setCompatible(boolean[][] compatible) {
+            this.compatible = compatible;
+        }
+
+        public double getCardinalityBonus() {
+            return cardinalityBonus;
+        }
+
+        public void setCardinalityBonus(double cardinalityBonus) {
+            this.cardinalityBonus = cardinalityBonus;
+        }
     }
 
     public static class PhaseTraceEntry {
@@ -196,6 +362,10 @@ public class MatchingResponse {
     private List<PhaseTraceEntry> phaseTrace;
     private long operationCount;
     private double elapsedMs;
+    private Double totalWeight;
+    private MatchingWeights weightsUsed;
+    private DualVariables dualVariables;
+    private CostMatrixData costMatrix;
 
     public MatchingResponse() {
     }
@@ -318,5 +488,37 @@ public class MatchingResponse {
 
     public void setElapsedMs(double elapsedMs) {
         this.elapsedMs = elapsedMs;
+    }
+
+    public Double getTotalWeight() {
+        return totalWeight;
+    }
+
+    public void setTotalWeight(Double totalWeight) {
+        this.totalWeight = totalWeight;
+    }
+
+    public MatchingWeights getWeightsUsed() {
+        return weightsUsed;
+    }
+
+    public void setWeightsUsed(MatchingWeights weightsUsed) {
+        this.weightsUsed = weightsUsed;
+    }
+
+    public DualVariables getDualVariables() {
+        return dualVariables;
+    }
+
+    public void setDualVariables(DualVariables dualVariables) {
+        this.dualVariables = dualVariables;
+    }
+
+    public CostMatrixData getCostMatrix() {
+        return costMatrix;
+    }
+
+    public void setCostMatrix(CostMatrixData costMatrix) {
+        this.costMatrix = costMatrix;
     }
 }
