@@ -1,0 +1,85 @@
+/* ==========================================================================
+   HemoMatch — Purposeful Ledger Motion
+   Minimal, mechanical transitions only. Respects prefers-reduced-motion.
+   ========================================================================== */
+
+/* Staggered Row Entrance */
+.stagger-in {
+  opacity: 0;
+  animation: ledgerSlideIn var(--duration-normal) var(--ease-ledger) forwards;
+}
+
+@keyframes ledgerSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stagger-1 { animation-delay: 35ms; }
+.stagger-2 { animation-delay: 70ms; }
+.stagger-3 { animation-delay: 105ms; }
+.stagger-4 { animation-delay: 140ms; }
+.stagger-5 { animation-delay: 175ms; }
+.stagger-6 { animation-delay: 210ms; }
+
+/* Specimen Vial Sequential Fill */
+@keyframes vialCellIn {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+.rack-cell.filled {
+  transform-origin: bottom center;
+  animation: vialCellIn var(--duration-fast) var(--ease-ledger) backwards;
+}
+
+/* Toast Mechanical Slide */
+@keyframes toastSlideIn {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes toastSlideOut {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
+
+/* Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .stagger-in,
+  .rack-cell.filled {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
