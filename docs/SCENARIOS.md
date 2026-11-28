@@ -120,3 +120,18 @@ All test scenarios described below are seeded directly into `src/main/resources/
 - **Expected Output:**
   - Kuhn trace console displays:
     `"Discovered Augmenting Path for R105: R105 -> D104 -> R106 -> D105. Reassigned previous matches to maximize total cardinality."`
+
+---
+
+## Scenario G: Weighted (Hungarian) vs. Unweighted (Kuhn) Allocation Comparison
+
+- **Objective:** Demonstrate that while unweighted Kuhn and weighted Hungarian algorithms both achieve the exact same maximum cardinality $|M|$ on the seeded dataset (and preserve lives first), the Hungarian algorithm optimizes clinical urgency, donor blood-type scarcity preservation, and distance-decay proximity.
+- **Objective Function:**
+  $$W(d,r) = \alpha \cdot U(r) + \beta \cdot S(d) + \gamma \cdot P(d,r)$$
+  with defaults $\alpha = 1.0$, $\beta = 30$, $\gamma = 40$, $\tau = 150\text{ km}$, and `maxKm = 250`.
+- **Execution Steps (Smart Allocation -> Compare View or Math Lab -> Optimization):**
+  1. Run unweighted `KUHN` matching (`POST /api/matching` with `algorithm: "KUHN"`): matches $|M| = 7$ patients, greedily assigning `O-` or arbitrary first compatible candidates.
+  2. Run weighted `HUNGARIAN` matching (`POST /api/matching` with `algorithm: "HUNGARIAN"`): matches the exact same $|M| = 7$ patients, but re-assigns donor-recipient pairs where narrower donors (e.g., `AB+` / `A+` / `B+`) can cover compatible recipients—preserving scarce universal `O-` donors and preferring `0 km` local edges over inter-city transit (`150–210 km`).
+- **Expected Output:**
+  - Compare strip displays identical cardinality ($7 \text{ vs } 7$), highlights re-assigned pairs, and reports a positive **Total Weight Gain ($+\Delta W \ge 0$)**.
+  - Math Lab Optimization tab displays the ruled $W(d,r)$ heatmap with chosen pairs stamped (`★`) alongside the LP dual variables $(u, v)$.

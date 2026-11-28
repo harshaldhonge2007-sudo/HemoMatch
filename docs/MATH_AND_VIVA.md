@@ -99,10 +99,20 @@ Kuhn's algorithm is a DFS-based method that finds a maximum matching:
   - In the worst case, DFS runs for each of the $|R|$ recipients, traversing up to $O(E)$ edges.
   - Time Complexity: $O(V \cdot E)$.
   - Space Complexity: $O(V + E)$.
-- **Hopcroft–Karp Algorithm (Theoretical Comparison):**
-  - Finds multiple shortest augmenting paths in phases using combined BFS and DFS.
-  - Time Complexity: $O(E \sqrt{V})$.
-  - Mentioned as an advanced extension for large-scale graphs.
+- **Hopcroft–Karp Algorithm (Implemented Extension):**
+  - Runs BFS from free donors to build shortest-augmenting-path layers, then DFS along layer-increasing edges only to augment a maximal set of vertex-disjoint shortest paths simultaneously.
+  - Time Complexity: $O(E \sqrt{V})$, Space Complexity: $O(V + E)$.
+  - Benchmarked deterministically via `GET /api/matching/benchmark` against Kuhn's algorithm.
+
+### 3.4 Weighted Bipartite Matching, Distance Decay & Hall/König Theorems (Implemented Extensions)
+- **Distance Decay (`CityDistanceService`):**
+  - Uses a symmetric offline road-distance lookup table (`src/main/resources/city-distances.json`) with optional `maxKm` filtering (default `250 km` in `PREFERRED` mode) and exponential decay $P(d, r) = \exp(-\text{km} / \tau)$ ($\tau = 150\text{ km}$ default).
+- **Hungarian (Kuhn–Munkres) Weighted Matching ($O(n^3)$):**
+  - Edge weight $W(d,r) = \alpha \cdot U(r) + \beta \cdot S(d) + \gamma \cdot P(d,r)$, where $U(r) \in \{100, 60, 30, 10\}$ is urgency, $S(d) = 1 - (|\text{compatible recipient groups}| - 1)/7$ preserves universal donors (`O-` $= 0$, `AB+` $= 1$), and $P(d,r)$ is proximity decay (defaults $\alpha=1.0, \beta=30, \gamma=40$).
+  - Enforces a two-level **cardinality-first** objective by adding a dominant constant $M_{\text{card}}$ to every feasible edge on a padded $n \times n$ matrix, guaranteeing $|M_{\text{Hungarian}}| = |M_{\text{Kuhn}}| = |M_{\text{HK}}|$ while maximizing total weight via LP dual potentials $(u, v)$.
+- **Hall's Marriage Theorem & König's Theorem (`HallTheoremExplainer`):**
+  - For every unmatched patient $r_0$, alternating-path reachability constructs a witness subset $S \subseteq R$ and neighborhood $N(S) \subseteq D$ satisfying $|N(S)| = |S| - 1 < |S|$.
+  - König's minimum vertex cover $C = (R \setminus Z_R) \cup (D \cap Z_D)$ satisfies $|C| = |M|$.
 
 ---
 
@@ -189,22 +199,50 @@ Suppose we have recipient **$R_{101}$** (Required Blood Group: **AB+**, City: **
 **Q20: Why is urgency prioritization in this project called a heuristic?**  
 *Answer:* Ordering recipients by urgency before running Kuhn's algorithm influences which recipients receive priority when donors are scarce, but it does not change the maximum cardinality $|M|$ of the matching.
 
+**Q21: How do Hopcroft–Karp's BFS and DFS phases differ from Kuhn's algorithm?**  
+*Answer:* Kuhn runs a full $O(E)$ DFS per recipient, whereas Hopcroft–Karp builds shortest augmenting-path layers once per phase via BFS from free donors and then uses DFS on layer-increasing edges only to augment vertex-disjoint shortest paths simultaneously.
+
+**Q22: Why does Hopcroft–Karp achieve $O(E\sqrt{V})$ time?**  
+*Answer:* Shortest augmenting path length strictly increases each phase. After $\sqrt{V}$ phases, any remaining augmenting paths have length $\ge \sqrt{V}$ and are vertex-disjoint, leaving at most $\sqrt{V}$ more paths—bounding total phases to $O(\sqrt{V})$ at $O(E)$ work per phase.
+
+**Q23: How does the Hungarian algorithm use LP duality?**  
+*Answer:* It maintains dual potentials $u_i$ and $v_j$ satisfying $u_i + v_j \le c_{ij}$. By complementary slackness, when a full assignment uses only tight edges ($c_{ij} - u_i - v_j = 0$), it is provably optimal.
+
+**Q24: What are reduced costs in the Hungarian method?**  
+*Answer:* Reduced cost is $c_{ij} - u_i - v_j \ge 0$. Edges with zero reduced cost form the equality subgraph; dual shifts by $\delta = \min \text{slack}$ introduce new zero-cost edges until a complete assignment is found.
+
+**Q25: Why is cardinality-first weighting used instead of pure weight-first matching?**  
+*Answer:* Pure weight-first could match one high-weight pair and leave two patients unmatched. Adding a dominant constant $M_{\text{card}}$ to real edges guarantees maximum cardinality $|M|$ first, and maximizes $W(d,r)$ only among maximum-cardinality matchings.
+
+**Q26: Why does donor scarcity $S(d)$ score O- as 0 and AB+ as 1?**  
+*Answer:* $S(d) = 1 - (|\text{compatible groups}| - 1)/7$ rewards preserving universal donors (`O-`, compatible with all 8 groups $\to 0$) by preferring narrower donors (`AB+` $\to 1$) whenever a recipient can safely use them.
+
+**Q27: State Hall's Marriage Theorem and how the deficiency witness $S$ is found.**  
+*Answer:* A matching covering $R$ exists iff $|N(S)| \ge |S|$ for all $S \subseteq R$. Starting alternating-path BFS from an unmatched patient $r_0$ collects $S$ and $N(S)$ where every donor in $N(S)$ matches into $S \setminus \{r_0\}$, yielding $|N(S)| = |S| - 1 < |S|$.
+
+**Q28: State König's Theorem.**  
+*Answer:* In any bipartite graph, the size of a maximum matching $|M|$ equals the size of a minimum vertex cover $|C|$, constructed here as $C = (R \setminus Z_R) \cup (D \cap Z_D)$ where $Z$ is reachable via alternating paths from unmatched recipients.
+
+**Q29: How does exponential distance decay $P(d,r) = \exp(-\text{km}/\tau)$ work?**  
+*Answer:* Same-city pairs (`0 km`) score `1.0`, while inter-city pairs decay smoothly toward `0` as road distance grows relative to $\tau$ (`150 km` default), favoring shorter transit inside `maxKm`.
+
+**Q30: Why use a static `city-distances.json` lookup table instead of an external routing API?**  
+*Answer:* An offline symmetric table guarantees deterministic unit tests, zero external network dependencies, zero API latency, and strict reproducibility during academic evaluation.
+
 ---
 
-## 6. System Limitations
+## 6. Implemented Advanced Extensions & Remaining System Limitations
 
-1. **Academic Demonstration Only:** The system models red blood cell surface antigens only and does not verify Rh antibodies, minor antigens (Kell, Duffy), or crossmatching.
-2. **Deterministic Cardinality Focus:** Kuhn's algorithm maximizes the *number* of matches, but does not solve a Minimum Cost Maximum Flow or weighted assignment problem.
-3. **No Dynamic Distance Decay:** Distance is modeled as binary city equivalence rather than real road network kilometers.
+1. **Implemented Academic Extensions:** Hopcroft–Karp $O(E\sqrt{V})$ matching & deterministic benchmark, offline road-distance decay (`city-distances.json`, `maxKm`), cardinality-first Hungarian $O(n^3)$ weighted matching, and Hall/König diagnostics.
+2. **Academic Antigen Scope:** The system models red blood cell ABO/Rh surface antigens only and does not verify minor antigens (Kell, Duffy) or laboratory crossmatching.
+3. **Table-Based Inter-City Distances:** Road distances are approximate city-to-city table entries rather than turn-by-turn GPS routing.
 
 ---
 
-## 7. Future Scope (Identified as NOT Implemented in this Academic Demo)
+## 7. Future Scope (Not Implemented in this Academic Demo)
 
 1. **Real-time Live Donor Availability:** Webhooks or mobile push pings to confirm active donor readiness.
-2. **Continuous Geographic Routing:** Integration with geospatial routing APIs (e.g., OpenStreetMap) to compute actual transit minutes.
+2. **Live Geospatial Routing:** Integration with OpenStreetMap / real-time traffic APIs for hospital-to-donor transit minutes.
 3. **Emergency Broadcast System:** Automatic SMS/Email notification dispatch upon high-urgency recipient registration.
 4. **Blood Bank Inventory Integration:** Direct API sync with regional blood bank cold storage units.
-5. **Weighted Bipartite Matching (Hungarian Algorithm / Munkres):** Assigning edge weights based on urgency score minus travel distance to compute a maximum-weight matching.
-6. **Hopcroft–Karp Algorithm ($O(E\sqrt{V})$):** Replacing Kuhn's algorithm for large datasets containing tens of thousands of records.
-7. **Role-Based Access Control (RBAC) & Patient Privacy:** HIPAA/GDPR compliant authentication and encryption for patient data.
+5. **Role-Based Access Control (RBAC) & Patient Privacy:** HIPAA/GDPR compliant authentication and encryption for patient data.

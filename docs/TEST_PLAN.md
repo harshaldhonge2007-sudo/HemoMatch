@@ -30,30 +30,60 @@ This project follows an exhaustive testing strategy designed to validate both th
   - **Scenario A Academic Demo Verification:** Seeds $D_1$ to $D_5$ and asserts that $O^+ \cap \text{Available} \cap \text{Pune} = \{D1, D4\}$ with complete pass/fail filter truth tables.
 
 ### C. Graph Theory & Traversal Tests (`GraphServiceTest`)
-- **Total Tests:** 4
+- **Total Tests:** 5
 - **Coverage:**
   - Bipartite node separation ($V = D \cup R$).
-  - STRICT vs PREFERRED edge filtering based on location.
+  - STRICT vs PREFERRED edge filtering based on location and `maxKm` threshold.
   - Adjacency list construction.
   - Adjacency matrix symmetry ($M[u][v] = M[v][u]$) and correctness.
   - Breadth-First Search (BFS) level rings and bipartite alternation.
   - Depth-First Search (DFS) reachability and connectivity exploration.
 
 ### D. Kuhn's Maximum Bipartite Matching Tests (`MatchingServiceTest`)
-- **Total Tests:** 3
+- **Total Tests:** 4
 - **Coverage:**
   - **Augmenting Path Rearrangement:** Recipient $R_1$ is greedily matched to $D_1$. When $R_2$ (which can *only* take $D_1$) arrives, Kuhn triggers an augmenting path $R_2 \to D_1 \to R_1 \to D_2$, reassigning $R_1 \to D_2$ and matching $R_2 \to D_1$. Asserts maximum matching size $= 2$.
   - **Competing Recipients:** Two recipients competing for a single available donor. Asserts one is matched, one is reported unmatched, and clinical urgency ordering prioritizes the CRITICAL patient.
   - **Location Feasibility Modes:** Asserts that an inter-city donor is excluded in STRICT mode (size $= 0$) but matched in PREFERRED mode (size $= 1$).
+  - **Distance Threshold Filtering (`maxKm`):** Verifies Pune–Nashik (`210 km`) is excluded at `maxKm = 180` while Mumbai–Nashik (`170 km`) remains eligible.
 
-### E. JPA Persistence Tests (`RepositoryPersistenceTest`)
+### E. Distance Decay Tests (`CityDistanceServiceTest`)
+- **Total Tests:** 3
+- **Coverage:**
+  - Symmetric distance table (`Pune`, `Mumbai`, `Nashik`) and zero diagonal invariant.
+  - `maxKm` threshold filtering (`150`, `170`, `210` km).
+  - Monotonic exponential distance decay $P(d,r) = \exp(-\text{km}/\tau)$.
+
+### F. Hopcroft–Karp & Benchmark Tests (`HopcroftKarpMatcherTest`)
+- **Total Tests:** 3
+- **Coverage:**
+  - Matching cardinality equality with Kuhn across all seeded Scenarios A–F in `STRICT` and `PREFERRED` modes, with phase trace verification.
+  - Matching cardinality equality and validity across 200 seeded random bipartite graphs.
+  - Deterministic operation counts and `GET /api/matching/benchmark` REST verification.
+
+### G. Hungarian Weighted Matching Tests (`HungarianMatcherTest`)
+- **Total Tests:** 4
+- **Coverage:**
+  - Scarcity score formula verification (`O- = 0.0`, `AB+ = 1.0`).
+  - Adversarial cardinality-first property: heavier smaller matching never overrides maximum cardinality $|M|$.
+  - Exact brute-force optimality verification across 30 small random instances ($n \le 7$).
+  - `POST /api/matching` with `algorithm=HUNGARIAN` and custom weights returning dual variables $(u, v)$ and cost matrix.
+
+### H. Hall's Theorem & König Vertex Cover Tests (`HallTheoremExplainerTest`)
+- **Total Tests:** 3
+- **Coverage:**
+  - Deficiency set witness ($|N(S)| < |S|$) and plain-language explanation on bottlenecked blood types.
+  - Zero-neighborhood witness on Scenario C in `STRICT` mode.
+  - König's Theorem minimum vertex cover invariant ($|C| = |M|$) and Hall violation invariant across 50 random graphs.
+
+### I. JPA Persistence Tests (`RepositoryPersistenceTest`)
 - **Total Tests:** 2
 - **Coverage:**
   - `Donor` entity lifecycle: save, find by ID, update fields, toggle availability, and delete.
   - `Recipient` entity lifecycle: save, search by urgency, and delete.
   - Uses Spring Boot `@DataJpaTest` with H2 MySQL compatibility mode.
 
-### F. REST API & Exception Handling Tests (`DonorControllerTest` & `RecipientControllerTest`)
+### J. REST API & Exception Handling Tests (`DonorControllerTest` & `RecipientControllerTest`)
 - **Total Tests:** 9
 - **Coverage:**
   - `POST /api/donors` success (`201 Created`).
@@ -68,38 +98,9 @@ This project follows an exhaustive testing strategy designed to validate both th
 
 ---
 
-## 3. Real Test Execution Output
+## 3. Latest Test Execution Summary
 
-```
-[INFO] Scanning for projects...
-[INFO] ----------------< com.discrete.blooddonation:blood-donation-matching >----------------
-[INFO] Building blood-donation-matching 1.0.0
-[INFO] 
-[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ blood-donation-matching ---
-[INFO] Running com.discrete.blooddonation.repository.RepositoryPersistenceTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.490 s
-[INFO] Running com.discrete.blooddonation.controller.DonorControllerTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.199 s
-[INFO] Running com.discrete.blooddonation.controller.RecipientControllerTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.051 s
-[INFO] Running com.discrete.blooddonation.service.MatchingServiceTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.067 s
-[INFO] Running com.discrete.blooddonation.service.GraphServiceTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s
-[INFO] Running com.discrete.blooddonation.service.BloodCompatibilityServiceTest
-[INFO] Tests run: 69, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.040 s
-[INFO] Running com.discrete.blooddonation.service.SetTheoryServiceTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s
-[INFO] 
-[INFO] Results:
-[INFO] 
-[INFO] Tests run: 91, Failures: 0, Errors: 0, Skipped: 0
-[INFO] 
-[INFO] ------------------------------------------------------------------------
-[INFO] BUILD SUCCESS
-[INFO] ------------------------------------------------------------------------
-[INFO] Total time:  3.266 s
-```
+- **Total Tests:** `106` (`Failures: 0`, `Errors: 0`, `Skipped: 0`) across 11 JUnit 5 test classes executed via `./mvnw test`.
 
 ---
 

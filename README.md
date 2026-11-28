@@ -66,7 +66,7 @@ The system bridges pure Discrete Mathematics theory and production software engi
   - Production persistent profile: MySQL 8.0 (configured via environment variables or `docker-compose.yml`).
   - Standalone / Test profile: H2 in MySQL compatibility mode (`jdbc:h2:file:./data/blood_matching_db;MODE=MySQL`).
 - **Frontend**: Plain HTML5, CSS3, Vanilla ES6 JavaScript (No bloated front-end frameworks).
-- **Visualization**: `vis-network` (vendored locally for 100% offline support).
+- **Visualization & Motion**: `vis-network` v9.1.9, `Matter.js` v0.20.0, `GSAP` + `ScrollTrigger` v3.12.5, `Lenis` v1.1.18 (all vendored locally for 100% offline support).
 - **Packaging**: Single fat-jar / Spring Boot app serving frontend static assets from `classpath:/static/`.
 
 ---
@@ -108,16 +108,20 @@ Or create a `.env` file from `.env.example`.
 
 ## 5. Running the Application & Tests
 
-### Execute Automated Test Suite (91 Tests)
+### Execute Automated Test Suite (106 Tests)
 ```bash
 ./mvnw clean test
 ```
-All 91 unit and integration tests will execute, covering:
+All 106 unit and integration tests will execute, covering:
 - All 64 blood compatibility combinations (8x8 matrix)
 - Set theory union, intersection, difference, and immutability
 - Scenario A textbook demo verification
-- Bipartite graph construction, BFS/DFS order, and adjacency structures
+- Bipartite graph construction, BFS/DFS order, adjacency structures, and `maxKm` filtering
 - Kuhn's algorithm augmenting path reassignment and competing recipients
+- Hopcroft-Karp $O(E\sqrt{V})$ equality with Kuhn across Scenarios A–F and 200 seeded random graphs + deterministic benchmark
+- Cardinality-first Hungarian $O(n^3)$ optimality verified by brute force ($n \le 7$) and scarcity/distance weighting
+- Hall's Theorem deficiency witnesses ($|N(S)| < |S|$) and König's minimum vertex cover ($|C| = |M|$)
+- Symmetric road-distance table & exponential distance decay (`city-distances.json`)
 - REST validation, 400 Bad Request, 404 Not Found, 409 Conflict
 
 ### Start the Application
@@ -162,7 +166,7 @@ HemoMatch employs a dual-layer information architecture that balances genuine cl
 Designed with healthcare-grade UX standards:
 - **Dashboard (`#dashboard`)**: Live counts for *Donors registered*, *Ready to donate*, *Patients waiting*, and *Possible matches* using smooth count-up animations, an interactive multi-segment blood distribution chart, and critical urgent transfusion triage cards.
 - **Find Donors (`#find-donors`)**: Card-based donor discovery ranked with same-city priority. Displays a helpful empty state when local donors are exhausted (*"No compatible donors found in [City]"*) with a one-click *"Broaden Search to All Cities"* action and an expandable *"Why wasn't this donor shown?"* exclusion diagnostic panel.
-- **Smart Allocation (`#smart-allocation`)**: Central motion-graphics piece that computes optimal donor-to-patient allocation without double-booking. Features an animated canvas showing glowing traveling droplets along assignments, a dynamic re-routing indicator (*"Re-arranging earlier matches to help one more patient..."*), and replay/skip controls.
+- **Smart Allocation (`#smart-allocation`)**: Motion-graphics centerpiece with an **Algorithm Selector** (`Kuhn` default, `Hopcroft-Karp`, `Weighted Hungarian`), `maxKm` distance threshold, collapsible **Priorities** sliders ($\alpha$ Urgency, $\beta$ Donor Scarcity, $\gamma$ Proximity), a side-by-side **Compare (Unweighted vs. Weighted)** view highlighting re-assigned pairs and weight gain, glowing traveling SVG droplets, and replay/skip controls.
 - **Network Map (`#network-map`)**: Physics-free bipartite network map rendering donors on the left and patients on the right with interactive click-to-highlight.
 - **Donors Directory (`#donors`)**: Searchable data table with instant availability toggles and edit/delete actions.
 - **Patients Directory (`#patients`)**: Urgent patient directory with clinical severity badges (**CRITICAL**, **HIGH**, **MEDIUM**, **LOW**).
@@ -172,8 +176,8 @@ Designed with healthcare-grade UX standards:
 Reached via the header segmented switcher, the `M` keyboard shortcut, or *"See the math behind this"* deep-links:
 - **Set Lab (`#math-set-lab`)**: Interactive SVG Venn diagrams, intersection ($\cap$), union ($\cup$), and difference ($\setminus$) operations on defensive copies of `HashSet`, per-donor Boolean truth tables, and one-click execution of **Scenario A (D1–D5)** yielding $\{D1, D4\}$.
 - **Graph Lab (`#math-graph-lab`)**: Bipartite graph partition analysis, live Adjacency List and Adjacency Matrix inspector, and animated step-by-step BFS and DFS traversals with play/pause and speed controls.
-- **Matching Lab (`#math-matching-lab`)**: Real-time terminal trace console showing Kuhn's algorithm augmenting path discovery, edge state inversion, Berge's Lemma axioms, and formal $O(V \cdot E)$ time/space complexity badges.
-- **Compatibility Matrix & Viva Guide (`#math-matrix`, `#math-viva`)**: Full 8x8 blood compatibility matrix table and 20 comprehensive viva defense question-and-answer cards.
+- **Matching Lab (`#math-matching-lab`, `#math-optimization`)**: Dual-tab workbench featuring (1) Kuhn's algorithm terminal trace console, Berge's Lemma axioms, and $O(V \cdot E)$ complexity analysis, and (2) an **Optimization** tab with Hopcroft–Karp $O(E\sqrt{V})$ phase traces, a plain-SVG deterministic operations benchmark chart, a ruled Hungarian weight-matrix heatmap with LP dual variables $(u, v)$, and Hall's Theorem deficiency / König's minimum vertex cover diagnostics.
+- **Compatibility Matrix & Viva Guide (`#math-matrix`, `#math-viva`)**: Full 8x8 blood compatibility matrix table and 30 comprehensive viva defense question-and-answer cards.
 
 ---
 
@@ -184,17 +188,20 @@ The frontend is built with vanilla ES6 and modular CSS without external frontend
 ```
 src/main/resources/static/
 ├── css/
-│   ├── tokens.css          # Design tokens (colors, 4px spacing scale, shadows, easing)
-│   ├── base.css            # Typography, CSS reset, layout shells, accessible focus rings
-│   ├── components.css      # Header, segmented switch, cards, badges, drawer, command palette
+│   ├── tokens.css          # "Blood Bank Ledger" tokens (paper #F2EEE6, ink #161412, crimson #9E131B, dark #11100E)
+│   ├── base.css            # Newsreader + IBM Plex Mono typography, ruled layout shells, focus rings
+│   ├── components.css      # Header, ruled switcher, cards, badges, drawer, command palette
 │   ├── motion.css          # 60fps animations, traveling droplets, pulse rings, prefers-reduced-motion
-│   ├── pages.css           # Page-specific views, distribution bar, terminal console, Venn diagrams
-│   └── theme-dark.css      # Dark mode color tokens and contrast overrides
+│   ├── pages.css           # Hero vial, specimen rack, terminal console, Venn diagrams, optimization heatmaps
+│   └── styles.css          # Unified stylesheet entrypoint / legacy compatibility rules
 ├── js/
 │   ├── icons.js            # Inline Lucide-style SVG icon set (no emojis in UI chrome)
 │   ├── api.js              # REST client wrapping all Spring Boot backend endpoints
 │   ├── state.js            # Central state management (theme, layer, active route, subscribers)
 │   ├── router.js           # Deep-linkable hash router with crossfade transitions
+│   ├── motion/
+│   │   ├── ledger-motion.js # GSAP + ScrollTrigger + Lenis smooth scroll runtime
+│   │   └── hero-physics.js  # Matter.js calibrated specimen vial & parallax stamps
 │   ├── ui/
 │   │   ├── toast.js        # Stacked ARIA-compliant notification toasts
 │   │   ├── drawer.js       # Slide-over drawer component with form validation
@@ -202,14 +209,15 @@ src/main/resources/static/
 │   │   └── demo-guide.js   # Interactive floating tour badge walking through Scenarios A–F
 │   ├── pages/              # Layer A page controllers (dashboard, find-donors, donors, patients, etc.)
 │   ├── mathlab/            # Layer B page controllers (set-lab, graph-lab, matching-lab, matrix-viva)
+│   ├── vendor/             # Vendored GSAP, ScrollTrigger, Lenis, Matter.js for offline support
 │   ├── vis-network.min.js  # Vendored locally for 100% offline graph rendering
 │   └── app.js              # Main application entry point and DOM initialization
 └── index.html              # Semantic HTML shell housing both Layer A and Layer B views
 ```
 
 ### Design Highlights:
-- **Color System**: Deep crimson accent (`#c1121f`), warm off-white background (`#f8fafc`), slate neutrals, and clinical urgency semantics. Layer B adopts a dedicated indigo/slate workbench theme (`#4f46e5`).
-- **Dark Mode**: Supports light mode by default, an instant dark theme toggle with `localStorage` persistence, and automatic `prefers-color-scheme` detection.
+- **Color System ("The Blood Bank Ledger")**: Defined in `css/tokens.css` — warm editorial paper (`#F2EEE6`), ink (`#161412`), hairline rules (`#CBC4B6`), square borders, and deep arterial crimson (`#9E131B`) reserved strictly for clinical urgency and winning benchmarks. Typography pairs `Newsreader` (serif) with `IBM Plex Mono`.
+- **Dark Mode**: Intentional ink-black paper (`#11100E`) and bone-white ink (`#EFECE4`) inversion defined directly in `tokens.css` (`[data-theme="dark"]`) with `localStorage` persistence.
 - **Accessibility**: Meets WCAG AA contrast guidelines, visible `:focus-visible` rings, ARIA live regions for toasts, keyboard shortcuts (`M`, `⌘K`, `Esc`), and full `@media (prefers-reduced-motion: reduce)` compliance.
 - **Command Palette (`⌘K` / `Ctrl+K`)**: Instant keyboard-driven navigation to any page, entity search, and quick actions.
 - **Faculty Demo Guide**: Floating action badge (`Demo Guide (A–F)`) at bottom-right providing a step-by-step walkthrough of Scenarios A through F for external examiners.

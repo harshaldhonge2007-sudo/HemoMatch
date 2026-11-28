@@ -23,9 +23,13 @@ The Blood Donation Matching System follows a clean, layered architectural design
            |                                         |
            |  [Discrete Mathematics & Domain Layer]  |
            |     - BloodCompatibilityService         |
+           |     - CityDistanceService (Decay)       |
            |     - SetTheoryService (HashSet)        |
            |     - GraphService (Bipartite, BFS/DFS) |
-           |     - MatchingService (Kuhn's MBM)      |
+           |     - MatchingService (Kuhn default)    |
+           |     - HopcroftKarpMatcher (O(E·√V))     |
+           |     - HungarianMatcher (O(n^3) Weighted)|
+           |     - HallTheoremExplainer & Konig MVC  |
            |     - DonorService & RecipientService   |
            |                                         |
            |  [Persistence Layer (Spring Data JPA)]  |
@@ -48,6 +52,7 @@ The Blood Donation Matching System follows a clean, layered architectural design
     - `BloodGroup`: Enum of all 8 human RBC blood groups (`O-`, `O+`, `A-`, `A+`, `B-`, `B+`, `AB-`, `AB+`) with custom serialization.
     - `UrgencyLevel`: Enum (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`).
     - `LocationMode`: Enum (`STRICT`, `PREFERRED`).
+    - `MatchingAlgorithm`: Enum (`KUHN`, `HOPCROFT_KARP`, `HUNGARIAN`).
     - `Donor`: JPA Entity for table `donors`.
     - `Recipient`: JPA Entity for table `recipients`.
   - **`repository/`**:
@@ -55,9 +60,13 @@ The Blood Donation Matching System follows a clean, layered architectural design
     - `RecipientRepository`: Spring Data JPA repository for recipient entities.
   - **`service/`**:
     - `BloodCompatibilityService`: 8x8 RBC biological relation rules $R_{\text{comp}} \subseteq \text{BloodGroup} \times \text{BloodGroup}$.
+    - `CityDistanceService`: Loads `city-distances.json`, enforces optional `maxKm` filtering (default 250 km in `PREFERRED` mode), and computes exponential distance decay $P(d,r) = \exp(-\text{km}/\tau)$.
     - `SetTheoryService`: Mathematical set intersection, union, and difference operations using Java `HashSet` on defensive copies. Per-donor filter truth table generation.
     - `GraphService`: Bipartite graph construction $G = (V, E)$, adjacency list, adjacency matrix, BFS level-order traversal, and DFS path traversal.
-    - `MatchingService`: Maximum Bipartite Matching engine implementing Kuhn's Augmenting Path algorithm in $O(V \cdot E)$ time with augmenting path tracing.
+    - `MatchingService`: Maximum Bipartite Matching orchestrator supporting `KUHN` (default), `HOPCROFT_KARP`, and `HUNGARIAN`, plus deterministic benchmarking.
+    - `HopcroftKarpMatcher`: $O(E\sqrt{V})$ phased BFS layering + layer-constrained DFS matcher with per-phase traces and operation counting.
+    - `HungarianMatcher`: $O(n^3)$ Kuhn-Munkres weighted matcher with cardinality-first guarantee, LP dual potentials $(u, v)$, and $(U, S, P)$ weight breakdown.
+    - `HallTheoremExplainer`: Constructs Hall deficiency sets $S$ ($|N(S)| < |S|$) for unmatched patients and König minimum vertex covers ($|C| = |M|$).
     - `DonorService` & `RecipientService`: Service interfaces with implementations handling CRUD, validation, and status checks.
   - **`controller/`**:
     - `StatsController`: System metrics (`/api/stats`).
@@ -116,7 +125,8 @@ The Blood Donation Matching System follows a clean, layered architectural design
 | `GET` | `/api/recipients/{id}/compatible-donors` | `mode=STRICT\|PREFERRED` | `200 OK` | Compatible donor subset & breakdown |
 | `POST` | `/api/sets/operate` | `SetOperationRequest` | `200 OK` | Compute $\cap, \cup, \setminus$ with truth table |
 | `GET` | `/api/sets/academic-demo` | None | `200 OK` | Scenario A textbook demo output |
-| `GET` | `/api/graph` | `mode=STRICT\|PREFERRED` | `200 OK` | Bipartite nodes, edges, adjacency list/matrix |
-| `GET` | `/api/graph/traverse` | `start`, `type=BFS\|DFS`, `mode` | `200 OK` | Traversal sequence & BFS level rings |
-| `GET` | `/api/matching` | `mode=STRICT\|PREFERRED`, `orderByUrgency` | `200 OK` | Maximum bipartite matching results |
-| `POST` | `/api/matching` | `{mode, orderByUrgency, recipientIds}` | `200 OK` | Maximum bipartite matching on subset |
+| `GET` | `/api/graph` | `mode=STRICT\|PREFERRED`, `maxKm` | `200 OK` | Bipartite nodes, edges (with km), adjacency list/matrix |
+| `GET` | `/api/graph/traverse` | `start`, `type=BFS\|DFS`, `mode`, `maxKm` | `200 OK` | Traversal sequence & BFS level rings |
+| `GET` | `/api/matching` | `mode=STRICT\|PREFERRED`, `orderByUrgency`, `maxKm`, `algorithm` | `200 OK` | Maximum bipartite matching results + Hall/König diagnostics |
+| `POST` | `/api/matching` | `{mode, orderByUrgency, recipientIds, maxKm, algorithm, weights}` | `200 OK` | Maximum/Weighted matching (`KUHN` default, `HOPCROFT_KARP`, `HUNGARIAN`) |
+| `GET` | `/api/matching/benchmark` | `sizes=10,25,50,100,200`, `seed=42` | `200 OK` | Deterministic operation-count & timing benchmark (Kuhn vs. Hopcroft-Karp) |
