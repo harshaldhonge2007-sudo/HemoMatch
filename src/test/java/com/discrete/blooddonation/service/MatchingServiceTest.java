@@ -126,5 +126,30 @@ class MatchingServiceTest {
         assertEquals(1, preferred.getMatchingSize());
         assertEquals("D_MUM", preferred.getMatchedPairs().get(0).getDonorId());
         assertFalse(preferred.getMatchedPairs().get(0).isSameCity(), "Inter-city flag should be false for sameCity");
+        assertEquals(170.0, preferred.getMatchedPairs().get(0).getDistanceKm(), 1e-9);
+    }
+
+    @Test
+    @DisplayName("PREFERRED mode maxKm filtering: excludes Pune-Nashik (210 km) when maxKm=180 while keeping Mumbai-Nashik (170 km)")
+    void testMaxKmFilteringInPreferredMode() {
+        Donor dPune = new Donor("D_PUNE", "Pune Donor", BloodGroup.O_MINUS, "Pune", true, "101", LocalDate.now());
+        Donor dMumbai = new Donor("D_MUM", "Mumbai Donor", BloodGroup.O_MINUS, "Mumbai", true, "102", LocalDate.now());
+        Recipient rNashik = new Recipient("R_NAS", "Meera", BloodGroup.B_MINUS, "Nashik", UrgencyLevel.CRITICAL, "r@test.edu");
+
+        when(donorRepository.findAll()).thenReturn(List.of(dPune));
+        when(recipientRepository.findAll()).thenReturn(List.of(rNashik));
+
+        MatchingResponse excluded = matchingService.computeMaximumMatching(LocationMode.PREFERRED, false, null, 180.0);
+        assertEquals(0, excluded.getMatchingSize(), "Pune->Nashik (210 km) must be excluded when maxKm=180");
+
+        MatchingResponse included = matchingService.computeMaximumMatching(LocationMode.PREFERRED, false, null, 250.0);
+        assertEquals(1, included.getMatchingSize(), "Pune->Nashik (210 km) must be included when maxKm=250");
+        assertEquals(210.0, included.getMatchedPairs().get(0).getDistanceKm(), 1e-9);
+
+        when(donorRepository.findAll()).thenReturn(List.of(dPune, dMumbai));
+        MatchingResponse prefersCloser = matchingService.computeMaximumMatching(LocationMode.PREFERRED, false, null, 180.0);
+        assertEquals(1, prefersCloser.getMatchingSize());
+        assertEquals("D_MUM", prefersCloser.getMatchedPairs().get(0).getDonorId());
+        assertEquals(170.0, prefersCloser.getMatchedPairs().get(0).getDistanceKm(), 1e-9);
     }
 }

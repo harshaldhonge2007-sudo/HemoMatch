@@ -17,12 +17,19 @@ public class MatchingResponse {
         private String donorBloodGroup;
         private String donorCity;
         private boolean sameCity;
+        private double distanceKm;
 
         public MatchedPair() {
         }
 
         public MatchedPair(String recipientId, String recipientName, String requiredBloodGroup, String urgency, String recipientCity,
                            String donorId, String donorName, String donorBloodGroup, String donorCity, boolean sameCity) {
+            this(recipientId, recipientName, requiredBloodGroup, urgency, recipientCity,
+                    donorId, donorName, donorBloodGroup, donorCity, sameCity, sameCity ? 0.0 : 0.0);
+        }
+
+        public MatchedPair(String recipientId, String recipientName, String requiredBloodGroup, String urgency, String recipientCity,
+                           String donorId, String donorName, String donorBloodGroup, String donorCity, boolean sameCity, double distanceKm) {
             this.recipientId = recipientId;
             this.recipientName = recipientName;
             this.requiredBloodGroup = requiredBloodGroup;
@@ -33,6 +40,7 @@ public class MatchingResponse {
             this.donorBloodGroup = donorBloodGroup;
             this.donorCity = donorCity;
             this.sameCity = sameCity;
+            this.distanceKm = distanceKm;
         }
 
         public String getRecipientId() {
@@ -114,6 +122,14 @@ public class MatchingResponse {
         public void setSameCity(boolean sameCity) {
             this.sameCity = sameCity;
         }
+
+        public double getDistanceKm() {
+            return distanceKm;
+        }
+
+        public void setDistanceKm(double distanceKm) {
+            this.distanceKm = distanceKm;
+        }
     }
 
     private List<MatchedPair> matchedPairs;
@@ -126,6 +142,7 @@ public class MatchingResponse {
     private String complexityAnalysis;
     private boolean urgencyOrderingApplied;
     private String mode;
+    private Double maxKm;
 
     public MatchingResponse() {
     }
@@ -208,5 +225,13 @@ public class MatchingResponse {
 
     public void setMode(String mode) {
         this.mode = mode;
+    }
+
+    public Double getMaxKm() {
+        return maxKm;
+    }
+
+    public void setMaxKm(Double maxKm) {
+        this.maxKm = maxKm;
     }
 }

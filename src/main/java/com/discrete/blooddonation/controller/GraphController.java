@@ -19,20 +19,22 @@ public class GraphController {
 
     @GetMapping
     public ResponseEntity<GraphResponse> getGraph(
-            @RequestParam(defaultValue = "PREFERRED") LocationMode mode) {
-        return ResponseEntity.ok(graphService.buildGraph(mode));
+            @RequestParam(defaultValue = "PREFERRED") LocationMode mode,
+            @RequestParam(required = false) Double maxKm) {
+        return ResponseEntity.ok(graphService.buildGraph(mode, maxKm));
     }
 
     @GetMapping("/traverse")
     public ResponseEntity<TraversalResponse> traverse(
             @RequestParam(defaultValue = "BFS") String type,
             @RequestParam String start,
-            @RequestParam(defaultValue = "PREFERRED") LocationMode mode) {
+            @RequestParam(defaultValue = "PREFERRED") LocationMode mode,
+            @RequestParam(required = false) Double maxKm) {
 
         if ("DFS".equalsIgnoreCase(type)) {
-            return ResponseEntity.ok(graphService.traverseDFS(start.trim(), mode));
+            return ResponseEntity.ok(graphService.traverseDFS(start.trim(), mode, maxKm));
         } else {
-            return ResponseEntity.ok(graphService.traverseBFS(start.trim(), mode));
+            return ResponseEntity.ok(graphService.traverseBFS(start.trim(), mode, maxKm));
         }
     }
 }

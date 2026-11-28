@@ -130,4 +130,23 @@ class GraphServiceTest {
         assertEquals(List.of("D1", "R1"), dfs.getVisitOrder());
         assertTrue(dfs.getMathematicalExplanation().contains("does NOT compute an optimal or maximum matching"));
     }
+
+    @Test
+    @DisplayName("PREFERRED mode maxKm filters inter-city edges exceeding distance threshold")
+    void testGraphMaxKmFiltering() {
+        Donor dPune = new Donor("D_PUNE", "Pune O-", BloodGroup.O_MINUS, "Pune", true, "12345", LocalDate.now());
+        Donor dMumbai = new Donor("D_MUM", "Mumbai O-", BloodGroup.O_MINUS, "Mumbai", true, "12346", LocalDate.now());
+        Recipient rNashik = new Recipient("R_NAS", "Nashik B-", BloodGroup.B_MINUS, "Nashik", UrgencyLevel.CRITICAL, "hosp@test.edu");
+
+        when(donorRepository.findAll()).thenReturn(List.of(dPune, dMumbai));
+        when(recipientRepository.findAll()).thenReturn(List.of(rNashik));
+
+        GraphResponse graph180 = graphService.buildGraph(LocationMode.PREFERRED, 180.0);
+        assertEquals(1, graph180.getEdges().size());
+        assertEquals("D_MUM", graph180.getEdges().get(0).getFrom());
+        assertEquals(170.0, graph180.getEdges().get(0).getDistanceKm(), 1e-9);
+
+        GraphResponse graph250 = graphService.buildGraph(LocationMode.PREFERRED, 250.0);
+        assertEquals(2, graph250.getEdges().size());
+    }
 }

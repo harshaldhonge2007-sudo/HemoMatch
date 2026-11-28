@@ -22,8 +22,9 @@ public class MatchingController {
     @GetMapping
     public ResponseEntity<MatchingResponse> getMatching(
             @RequestParam(defaultValue = "PREFERRED") LocationMode mode,
-            @RequestParam(defaultValue = "true") boolean orderByUrgency) {
-        return ResponseEntity.ok(matchingService.computeMaximumMatching(mode, orderByUrgency, null));
+            @RequestParam(defaultValue = "true") boolean orderByUrgency,
+            @RequestParam(required = false) Double maxKm) {
+        return ResponseEntity.ok(matchingService.computeMaximumMatching(mode, orderByUrgency, null, maxKm));
     }
 
     @PostMapping
@@ -32,6 +33,7 @@ public class MatchingController {
         LocationMode mode = LocationMode.PREFERRED;
         boolean orderByUrgency = true;
         List<String> recipientIds = null;
+        Double maxKm = null;
 
         if (body != null) {
             if (body.containsKey("mode") && body.get("mode") != null) {
@@ -45,8 +47,11 @@ public class MatchingController {
                 List<String> rList = (List<String>) body.get("recipientIds");
                 recipientIds = rList;
             }
+            if (body.containsKey("maxKm") && body.get("maxKm") != null) {
+                maxKm = Double.parseDouble(body.get("maxKm").toString());
+            }
         }
 
-        return ResponseEntity.ok(matchingService.computeMaximumMatching(mode, orderByUrgency, recipientIds));
+        return ResponseEntity.ok(matchingService.computeMaximumMatching(mode, orderByUrgency, recipientIds, maxKm));
     }
 }

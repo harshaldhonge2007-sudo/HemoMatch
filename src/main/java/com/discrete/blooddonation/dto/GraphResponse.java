@@ -82,11 +82,16 @@ public class GraphResponse {
         private boolean compatible;
         private boolean available;
         private boolean sameCity;
+        private double distanceKm;
 
         public Edge() {
         }
 
         public Edge(String id, String from, String to, String label, boolean compatible, boolean available, boolean sameCity) {
+            this(id, from, to, label, compatible, available, sameCity, 0.0);
+        }
+
+        public Edge(String id, String from, String to, String label, boolean compatible, boolean available, boolean sameCity, double distanceKm) {
             this.id = id;
             this.from = from;
             this.to = to;
@@ -94,6 +99,7 @@ public class GraphResponse {
             this.compatible = compatible;
             this.available = available;
             this.sameCity = sameCity;
+            this.distanceKm = distanceKm;
         }
 
         public String getId() {
@@ -150,6 +156,14 @@ public class GraphResponse {
 
         public void setSameCity(boolean sameCity) {
             this.sameCity = sameCity;
+        }
+
+        public double getDistanceKm() {
+            return distanceKm;
+        }
+
+        public void setDistanceKm(double distanceKm) {
+            this.distanceKm = distanceKm;
         }
     }
 

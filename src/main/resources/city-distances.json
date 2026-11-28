@@ -1,0 +1,23 @@
+{
+  "note": "Approximate road distances in kilometers for academic demonstration only. Not live GPS routing.",
+  "unit": "km",
+  "defaultMaxKm": 250,
+  "defaultTauKm": 150,
+  "distances": {
+    "Pune": {
+      "Pune": 0,
+      "Mumbai": 150,
+      "Nashik": 210
+    },
+    "Mumbai": {
+      "Pune": 150,
+      "Mumbai": 0,
+      "Nashik": 170
+    },
+    "Nashik": {
+      "Pune": 210,
+      "Mumbai": 170,
+      "Nashik": 0
+    }
+  }
+}

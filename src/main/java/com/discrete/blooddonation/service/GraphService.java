@@ -7,6 +7,7 @@ import com.discrete.blooddonation.model.LocationMode;
 import com.discrete.blooddonation.model.Recipient;
 import com.discrete.blooddonation.repository.DonorRepository;
 import com.discrete.blooddonation.repository.RecipientRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -22,20 +23,38 @@ public class GraphService {
     private final DonorRepository donorRepository;
     private final RecipientRepository recipientRepository;
     private final BloodCompatibilityService bloodCompatibilityService;
+    private final CityDistanceService cityDistanceService;
 
     public GraphService(DonorRepository donorRepository,
                         RecipientRepository recipientRepository,
                         BloodCompatibilityService bloodCompatibilityService) {
+        this(donorRepository, recipientRepository, bloodCompatibilityService, new CityDistanceService());
+    }
+
+    @Autowired
+    public GraphService(DonorRepository donorRepository,
+                        RecipientRepository recipientRepository,
+                        BloodCompatibilityService bloodCompatibilityService,
+                        CityDistanceService cityDistanceService) {
         this.donorRepository = donorRepository;
         this.recipientRepository = recipientRepository;
         this.bloodCompatibilityService = bloodCompatibilityService;
+        this.cityDistanceService = cityDistanceService;
     }
 
     /**
      * Builds the bipartite graph G = (V, E) based on current DB state and location mode.
      */
     public GraphResponse buildGraph(LocationMode locationMode) {
+        return buildGraph(locationMode, CityDistanceService.DEFAULT_MAX_KM);
+    }
+
+    /**
+     * Builds the bipartite graph G = (V, E) with optional maxKm distance threshold in PREFERRED mode.
+     */
+    public GraphResponse buildGraph(LocationMode locationMode, Double maxKm) {
         LocationMode mode = locationMode != null ? locationMode : LocationMode.PREFERRED;
+        double effectiveMaxKm = (maxKm != null && maxKm >= 0) ? maxKm : CityDistanceService.DEFAULT_MAX_KM;
         List<Donor> donors = donorRepository.findAll();
         List<Recipient> recipients = recipientRepository.findAll();
 
@@ -66,19 +85,22 @@ public class GraphService {
                 boolean bloodCompatible = bloodCompatibilityService.isCompatible(d.getBloodGroup(), r.getRequiredBloodGroup());
                 boolean available = d.isAvailable();
                 boolean sameCity = d.getCity().equalsIgnoreCase(r.getCity());
+                double distanceKm = cityDistanceService.getDistanceKm(d.getCity(), r.getCity());
 
                 boolean isEligibleEdge;
                 if (mode == LocationMode.STRICT) {
                     isEligibleEdge = bloodCompatible && available && sameCity;
                 } else {
-                    isEligibleEdge = bloodCompatible && available;
+                    isEligibleEdge = bloodCompatible && available && (sameCity || distanceKm <= effectiveMaxKm);
                 }
 
                 if (isEligibleEdge) {
                     edgeCount++;
                     String edgeId = "E_" + d.getDonorId() + "_" + r.getRecipientId();
-                    String edgeLabel = sameCity ? "Same City (" + d.getCity() + ")" : "Inter-City (" + d.getCity() + " -> " + r.getCity() + ")";
-                    edges.add(new GraphResponse.Edge(edgeId, d.getDonorId(), r.getRecipientId(), edgeLabel, bloodCompatible, available, sameCity));
+                    String edgeLabel = sameCity
+                            ? "Same City (" + d.getCity() + ", 0 km)"
+                            : "Inter-City (" + d.getCity() + " -> " + r.getCity() + ", ~" + Math.round(distanceKm) + " km)";
+                    edges.add(new GraphResponse.Edge(edgeId, d.getDonorId(), r.getRecipientId(), edgeLabel, bloodCompatible, available, sameCity, distanceKm));
 
                     // Undirected representation in bipartite adjacency list
                     adjacencyList.get(d.getDonorId()).add(r.getRecipientId());
@@ -126,7 +148,11 @@ public class GraphService {
      * Computes level numbers (distance from source) and visit sequence.
      */
     public TraversalResponse traverseBFS(String startNodeId, LocationMode mode) {
-        GraphResponse graph = buildGraph(mode);
+        return traverseBFS(startNodeId, mode, CityDistanceService.DEFAULT_MAX_KM);
+    }
+
+    public TraversalResponse traverseBFS(String startNodeId, LocationMode mode, Double maxKm) {
+        GraphResponse graph = buildGraph(mode, maxKm);
         Map<String, List<String>> adj = graph.getAdjacencyList();
 
         if (!adj.containsKey(startNodeId)) {
@@ -175,7 +201,11 @@ public class GraphService {
      * Executes Depth-First Search (DFS) from a starting vertex in the bipartite graph.
      */
     public TraversalResponse traverseDFS(String startNodeId, LocationMode mode) {
-        GraphResponse graph = buildGraph(mode);
+        return traverseDFS(startNodeId, mode, CityDistanceService.DEFAULT_MAX_KM);
+    }
+
+    public TraversalResponse traverseDFS(String startNodeId, LocationMode mode, Double maxKm) {
+        GraphResponse graph = buildGraph(mode, maxKm);
         Map<String, List<String>> adj = graph.getAdjacencyList();
 
         if (!adj.containsKey(startNodeId)) {

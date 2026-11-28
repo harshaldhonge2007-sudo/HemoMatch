@@ -7,6 +7,7 @@ import com.discrete.blooddonation.model.Recipient;
 import com.discrete.blooddonation.model.UrgencyLevel;
 import com.discrete.blooddonation.repository.DonorRepository;
 import com.discrete.blooddonation.repository.RecipientRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -27,24 +28,43 @@ public class MatchingService {
     private final DonorRepository donorRepository;
     private final RecipientRepository recipientRepository;
     private final BloodCompatibilityService bloodCompatibilityService;
+    private final CityDistanceService cityDistanceService;
 
     public MatchingService(DonorRepository donorRepository,
                            RecipientRepository recipientRepository,
                            BloodCompatibilityService bloodCompatibilityService) {
+        this(donorRepository, recipientRepository, bloodCompatibilityService, new CityDistanceService());
+    }
+
+    @Autowired
+    public MatchingService(DonorRepository donorRepository,
+                           RecipientRepository recipientRepository,
+                           BloodCompatibilityService bloodCompatibilityService,
+                           CityDistanceService cityDistanceService) {
         this.donorRepository = donorRepository;
         this.recipientRepository = recipientRepository;
         this.bloodCompatibilityService = bloodCompatibilityService;
+        this.cityDistanceService = cityDistanceService;
     }
 
     /**
-     * Executes Kuhn's Maximum Bipartite Matching algorithm.
-     *
-     * @param locationMode STRICT (same city only) or PREFERRED (same city ranked first)
-     * @param orderByUrgency If true, orders recipients by CRITICAL > HIGH > MEDIUM > LOW before matching
-     * @param recipientIds Optional subset of recipient IDs to match, or null for all
+     * Executes Kuhn's Maximum Bipartite Matching algorithm (default maxKm = 250 in PREFERRED mode).
      */
     public MatchingResponse computeMaximumMatching(LocationMode locationMode, boolean orderByUrgency, List<String> recipientIds) {
+        return computeMaximumMatching(locationMode, orderByUrgency, recipientIds, CityDistanceService.DEFAULT_MAX_KM);
+    }
+
+    /**
+     * Executes Kuhn's Maximum Bipartite Matching algorithm with optional maxKm filter.
+     *
+     * @param locationMode STRICT (same city only) or PREFERRED (same city ranked first, bounded by maxKm)
+     * @param orderByUrgency If true, orders recipients by CRITICAL > HIGH > MEDIUM > LOW before matching
+     * @param recipientIds Optional subset of recipient IDs to match, or null for all
+     * @param maxKm Optional maximum road distance in km for PREFERRED mode (default 250)
+     */
+    public MatchingResponse computeMaximumMatching(LocationMode locationMode, boolean orderByUrgency, List<String> recipientIds, Double maxKm) {
         LocationMode mode = locationMode != null ? locationMode : LocationMode.PREFERRED;
+        double effectiveMaxKm = (maxKm != null && maxKm >= 0) ? maxKm : CityDistanceService.DEFAULT_MAX_KM;
 
         List<Donor> allDonors = donorRepository.findAll();
         List<Recipient> allRecipients = recipientRepository.findAll();
@@ -83,23 +103,30 @@ public class MatchingService {
             List<Donor> candidates = new ArrayList<>();
             for (Donor d : availableDonors) {
                 if (bloodCompatibilityService.isCompatible(d.getBloodGroup(), r.getRequiredBloodGroup())) {
+                    boolean sameCity = d.getCity().equalsIgnoreCase(r.getCity());
                     if (mode == LocationMode.STRICT) {
-                        if (d.getCity().equalsIgnoreCase(r.getCity())) {
+                        if (sameCity) {
                             candidates.add(d);
                         }
                     } else {
-                        candidates.add(d);
+                        if (sameCity || cityDistanceService.isWithinMaxKm(d.getCity(), r.getCity(), effectiveMaxKm)) {
+                            candidates.add(d);
+                        }
                     }
                 }
             }
 
-            // In PREFERRED mode, rank same-city donors first
+            // In PREFERRED mode, rank same-city donors first, then shorter road distance
             if (mode == LocationMode.PREFERRED) {
                 candidates.sort((d1, d2) -> {
                     boolean c1 = d1.getCity().equalsIgnoreCase(r.getCity());
                     boolean c2 = d2.getCity().equalsIgnoreCase(r.getCity());
                     if (c1 && !c2) return -1;
                     if (!c1 && c2) return 1;
+                    int distCmp = Double.compare(
+                            cityDistanceService.getDistanceKm(d1.getCity(), r.getCity()),
+                            cityDistanceService.getDistanceKm(d2.getCity(), r.getCity()));
+                    if (distCmp != 0) return distCmp;
                     return d1.getDonorId().compareTo(d2.getDonorId());
                 });
             }
@@ -155,6 +182,7 @@ public class MatchingService {
             Donor d = donorMap.get(dId);
             Recipient r = recipientMap.get(rId);
             boolean sameCity = d.getCity().equalsIgnoreCase(r.getCity());
+            double distanceKm = cityDistanceService.getDistanceKm(d.getCity(), r.getCity());
 
             matchedPairs.add(new MatchingResponse.MatchedPair(
                     r.getRecipientId(),
@@ -166,7 +194,8 @@ public class MatchingService {
                     d.getName(),
                     d.getBloodGroup().getLabel(),
                     d.getCity(),
-                    sameCity
+                    sameCity,
+                    distanceKm
             ));
 
             matchedRecipientIds.add(rId);
@@ -204,6 +233,7 @@ public class MatchingService {
         response.setComplexityAnalysis(complexityAnalysis);
         response.setUrgencyOrderingApplied(orderByUrgency);
         response.setMode(mode.name());
+        response.setMaxKm(mode == LocationMode.STRICT ? 0.0 : effectiveMaxKm);
 
         return response;
     }
