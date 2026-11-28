@@ -1,8 +1,11 @@
 package com.discrete.blooddonation.service;
 
+import com.discrete.blooddonation.dto.BenchmarkResponse;
 import com.discrete.blooddonation.dto.MatchingResponse;
+import com.discrete.blooddonation.model.BloodGroup;
 import com.discrete.blooddonation.model.Donor;
 import com.discrete.blooddonation.model.LocationMode;
+import com.discrete.blooddonation.model.MatchingAlgorithm;
 import com.discrete.blooddonation.model.Recipient;
 import com.discrete.blooddonation.model.UrgencyLevel;
 import com.discrete.blooddonation.repository.DonorRepository;
@@ -10,17 +13,18 @@ import com.discrete.blooddonation.repository.RecipientRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Service implementing Maximum Bipartite Matching using Kuhn's Augmenting Path Algorithm.
- * 
+ * Service implementing Maximum Bipartite Matching using Kuhn's Augmenting Path Algorithm
+ * (default) and Hopcroft-Karp O(E * sqrt(V)) algorithm.
+ *
  * Mathematical Context:
  * Given a bipartite graph G = (R ∪ D, E) where R is Recipients and D is Donors:
  * A matching M ⊆ E is a set of edges without common vertices.
  * Berge's Lemma proves that a matching M is maximum if and only if there is no augmenting path relative to M.
- * Kuhn's algorithm uses DFS to iteratively discover augmenting paths in O(V · E) time.
  */
 @Service
 public class MatchingService {
@@ -29,40 +33,57 @@ public class MatchingService {
     private final RecipientRepository recipientRepository;
     private final BloodCompatibilityService bloodCompatibilityService;
     private final CityDistanceService cityDistanceService;
+    private final HopcroftKarpMatcher hopcroftKarpMatcher;
 
     public MatchingService(DonorRepository donorRepository,
                            RecipientRepository recipientRepository,
                            BloodCompatibilityService bloodCompatibilityService) {
-        this(donorRepository, recipientRepository, bloodCompatibilityService, new CityDistanceService());
+        this(donorRepository, recipientRepository, bloodCompatibilityService, new CityDistanceService(), new HopcroftKarpMatcher());
+    }
+
+    public MatchingService(DonorRepository donorRepository,
+                           RecipientRepository recipientRepository,
+                           BloodCompatibilityService bloodCompatibilityService,
+                           CityDistanceService cityDistanceService) {
+        this(donorRepository, recipientRepository, bloodCompatibilityService, cityDistanceService, new HopcroftKarpMatcher());
     }
 
     @Autowired
     public MatchingService(DonorRepository donorRepository,
                            RecipientRepository recipientRepository,
                            BloodCompatibilityService bloodCompatibilityService,
-                           CityDistanceService cityDistanceService) {
+                           CityDistanceService cityDistanceService,
+                           HopcroftKarpMatcher hopcroftKarpMatcher) {
         this.donorRepository = donorRepository;
         this.recipientRepository = recipientRepository;
         this.bloodCompatibilityService = bloodCompatibilityService;
         this.cityDistanceService = cityDistanceService;
+        this.hopcroftKarpMatcher = hopcroftKarpMatcher;
     }
 
     /**
      * Executes Kuhn's Maximum Bipartite Matching algorithm (default maxKm = 250 in PREFERRED mode).
      */
     public MatchingResponse computeMaximumMatching(LocationMode locationMode, boolean orderByUrgency, List<String> recipientIds) {
-        return computeMaximumMatching(locationMode, orderByUrgency, recipientIds, CityDistanceService.DEFAULT_MAX_KM);
+        return computeMaximumMatching(locationMode, orderByUrgency, recipientIds, CityDistanceService.DEFAULT_MAX_KM, MatchingAlgorithm.KUHN);
     }
 
     /**
      * Executes Kuhn's Maximum Bipartite Matching algorithm with optional maxKm filter.
-     *
-     * @param locationMode STRICT (same city only) or PREFERRED (same city ranked first, bounded by maxKm)
-     * @param orderByUrgency If true, orders recipients by CRITICAL > HIGH > MEDIUM > LOW before matching
-     * @param recipientIds Optional subset of recipient IDs to match, or null for all
-     * @param maxKm Optional maximum road distance in km for PREFERRED mode (default 250)
      */
     public MatchingResponse computeMaximumMatching(LocationMode locationMode, boolean orderByUrgency, List<String> recipientIds, Double maxKm) {
+        return computeMaximumMatching(locationMode, orderByUrgency, recipientIds, maxKm, MatchingAlgorithm.KUHN);
+    }
+
+    /**
+     * Executes Maximum Bipartite Matching using the specified algorithm (KUHN default, or HOPCROFT_KARP).
+     */
+    public MatchingResponse computeMaximumMatching(LocationMode locationMode,
+                                                   boolean orderByUrgency,
+                                                   List<String> recipientIds,
+                                                   Double maxKm,
+                                                   MatchingAlgorithm algorithm) {
+        MatchingAlgorithm algo = algorithm != null ? algorithm : MatchingAlgorithm.KUHN;
         LocationMode mode = locationMode != null ? locationMode : LocationMode.PREFERRED;
         double effectiveMaxKm = (maxKm != null && maxKm >= 0) ? maxKm : CityDistanceService.DEFAULT_MAX_KM;
 
@@ -134,40 +155,69 @@ public class MatchingService {
             adj.put(r.getRecipientId(), candidates.stream().map(Donor::getDonorId).collect(Collectors.toList()));
         }
 
-        // Kuhn's algorithm state
-        // donorMatch: donorId -> recipientId (which recipient is currently assigned to this donor)
+        // Execute selected matching algorithm
         Map<String, String> donorMatch = new HashMap<>();
         List<String> traceLog = new ArrayList<>();
+        List<MatchingResponse.PhaseTraceEntry> phaseTrace = null;
         int matchesFound = 0;
+        long[] operationCount = new long[]{0L};
+        double elapsedMs;
+        String complexityAnalysis;
 
-        traceLog.add("Initialized Kuhn's Maximum Bipartite Matching algorithm.");
-        traceLog.add("Partition R (Recipients): " + targetRecipients.size() + ", Partition D (Available Donors): " + availableDonors.size() + ".");
-        traceLog.add("Mode: " + mode.name() + (orderByUrgency ? " (Recipients ordered by clinical urgency)" : "") + ".");
+        if (algo == MatchingAlgorithm.HOPCROFT_KARP) {
+            List<String> donorIds = availableDonors.stream().map(Donor::getDonorId).collect(Collectors.toList());
+            List<String> targetRecipientIds = targetRecipients.stream().map(Recipient::getRecipientId).collect(Collectors.toList());
+            Map<String, List<String>> donorAdj = buildDonorAdjacency(donorIds, targetRecipients, adj);
 
-        for (Recipient recipient : targetRecipients) {
-            String rId = recipient.getRecipientId();
-            List<String> donorCandidates = adj.getOrDefault(rId, Collections.emptyList());
+            HopcroftKarpMatcher.Result hkResult = hopcroftKarpMatcher.match(donorIds, targetRecipientIds, donorAdj);
+            donorMatch.putAll(hkResult.getDonorToRecipient());
+            matchesFound = hkResult.getMatchingSize();
+            traceLog = hkResult.getTraceLogs();
+            phaseTrace = hkResult.getPhaseTrace();
+            operationCount[0] = hkResult.getOperationCount();
+            elapsedMs = hkResult.getElapsedMs();
 
-            if (donorCandidates.isEmpty()) {
-                traceLog.add("Recipient " + rId + " has NO eligible donors. Left unmatched.");
-                continue;
-            }
+            complexityAnalysis = "Algorithm: Hopcroft-Karp Maximum Bipartite Matching (Phased BFS Layering + Layer-Constrained DFS).\n" +
+                    "Time Complexity: O(E · √V), where V = |R| + |D| and E is the number of eligible edges.\n" +
+                    "Space Complexity: O(V + E) for level arrays, pairings, and adjacency lists.\n" +
+                    "Operations Executed: " + operationCount[0] + " across " + (phaseTrace != null ? phaseTrace.size() : 0) + " BFS/DFS phases.";
+        } else {
+            long startNs = System.nanoTime();
+            traceLog.add("Initialized Kuhn's Maximum Bipartite Matching algorithm.");
+            traceLog.add("Partition R (Recipients): " + targetRecipients.size() + ", Partition D (Available Donors): " + availableDonors.size() + ".");
+            traceLog.add("Mode: " + mode.name() + (orderByUrgency ? " (Recipients ordered by clinical urgency)" : "") + ".");
 
-            Set<String> visitedDonorsInDfs = new HashSet<>();
-            List<String> pathSnapshot = new ArrayList<>();
+            for (Recipient recipient : targetRecipients) {
+                String rId = recipient.getRecipientId();
+                List<String> donorCandidates = adj.getOrDefault(rId, Collections.emptyList());
 
-            boolean matched = kuhnDfs(rId, adj, donorMatch, visitedDonorsInDfs, pathSnapshot);
-            if (matched) {
-                matchesFound++;
-                if (pathSnapshot.size() <= 2) {
-                    traceLog.add("Matched " + rId + " directly to free donor " + pathSnapshot.get(pathSnapshot.size() - 1) + ".");
-                } else {
-                    traceLog.add("Discovered Augmenting Path for " + rId + ": " + String.join(" -> ", pathSnapshot) +
-                            ". Reassigned previous matches to maximize total cardinality.");
+                if (donorCandidates.isEmpty()) {
+                    traceLog.add("Recipient " + rId + " has NO eligible donors. Left unmatched.");
+                    continue;
                 }
-            } else {
-                traceLog.add("Could not find an augmenting path for " + rId + ". Left unmatched.");
+
+                Set<String> visitedDonorsInDfs = new HashSet<>();
+                List<String> pathSnapshot = new ArrayList<>();
+
+                boolean matched = kuhnDfs(rId, adj, donorMatch, visitedDonorsInDfs, pathSnapshot, operationCount);
+                if (matched) {
+                    matchesFound++;
+                    if (pathSnapshot.size() <= 2) {
+                        traceLog.add("Matched " + rId + " directly to free donor " + pathSnapshot.get(pathSnapshot.size() - 1) + ".");
+                    } else {
+                        traceLog.add("Discovered Augmenting Path for " + rId + ": " + String.join(" -> ", pathSnapshot) +
+                                ". Reassigned previous matches to maximize total cardinality.");
+                    }
+                } else {
+                    traceLog.add("Could not find an augmenting path for " + rId + ". Left unmatched.");
+                }
             }
+
+            elapsedMs = (System.nanoTime() - startNs) / 1_000_000.0;
+            complexityAnalysis = "Algorithm: Kuhn's Algorithm (Augmenting Path method for Bipartite Matching).\n" +
+                    "Time Complexity: O(V · E), where V = |R| + |D| and E is the number of eligible edges.\n" +
+                    "Space Complexity: O(V + E) for the adjacency structure and recursion stack.\n" +
+                    "Operations Executed: " + operationCount[0] + ".";
         }
 
         // Construct matched pairs response
@@ -217,11 +267,6 @@ public class MatchingService {
                 .sorted(Comparator.comparing(Donor::getDonorId))
                 .collect(Collectors.toList());
 
-        String complexityAnalysis = "Algorithm: Kuhn's Algorithm (Hungarian / Augmenting Path method for Bipartite Matching).\n" +
-                "Time Complexity: O(V · E), where V = |R| + |D| and E is the number of eligible edges.\n" +
-                "Space Complexity: O(V + E) for the adjacency structure and recursion stack.\n" +
-                "Theoretical Future Scope: Hopcroft–Karp Algorithm achieves O(E · √V) by searching for multiple shortest augmenting paths simultaneously via BFS/DFS phases.";
-
         MatchingResponse response = new MatchingResponse();
         response.setMatchedPairs(matchedPairs);
         response.setUnmatchedRecipients(unmatchedRecipients);
@@ -234,8 +279,119 @@ public class MatchingService {
         response.setUrgencyOrderingApplied(orderByUrgency);
         response.setMode(mode.name());
         response.setMaxKm(mode == LocationMode.STRICT ? 0.0 : effectiveMaxKm);
+        response.setAlgorithm(algo.name());
+        response.setPhaseTrace(phaseTrace);
+        response.setOperationCount(operationCount[0]);
+        response.setElapsedMs(elapsedMs);
 
         return response;
+    }
+
+    /**
+     * Benchmarks Kuhn vs Hopcroft-Karp across requested bipartite partition sizes using a deterministic seed.
+     */
+    public BenchmarkResponse benchmarkAlgorithms(List<Integer> sizes, long seed) {
+        List<Integer> targetSizes = (sizes == null || sizes.isEmpty())
+                ? List.of(10, 25, 50, 100, 200)
+                : sizes;
+        List<BenchmarkResponse.BenchmarkPoint> points = new ArrayList<>();
+        Random rng = new Random(seed);
+        BloodGroup[] groups = BloodGroup.values();
+        String[] cities = new String[]{"Pune", "Mumbai", "Nashik"};
+
+        for (int size : targetSizes) {
+            if (size <= 0) continue;
+
+            List<Donor> donors = new ArrayList<>(size);
+            List<Recipient> recipients = new ArrayList<>(size);
+            for (int i = 0; i < size; i++) {
+                BloodGroup dbg = groups[rng.nextInt(groups.length)];
+                String dCity = cities[rng.nextInt(cities.length)];
+                donors.add(new Donor("BD_" + size + "_" + i, "Donor " + i, dbg, dCity, true, "000", LocalDate.now()));
+
+                BloodGroup rbg = groups[rng.nextInt(groups.length)];
+                String rCity = cities[rng.nextInt(cities.length)];
+                UrgencyLevel urg = UrgencyLevel.values()[rng.nextInt(UrgencyLevel.values().length)];
+                recipients.add(new Recipient("BR_" + size + "_" + i, "Recipient " + i, rbg, rCity, urg, "bench@sample.edu"));
+            }
+
+            Map<String, List<String>> recAdj = new LinkedHashMap<>();
+            Map<String, List<String>> donorAdj = new LinkedHashMap<>();
+            for (Donor d : donors) {
+                donorAdj.put(d.getDonorId(), new ArrayList<>());
+            }
+
+            int totalEdges = 0;
+            for (Recipient r : recipients) {
+                List<String> candidates = new ArrayList<>();
+                for (Donor d : donors) {
+                    if (bloodCompatibilityService.isCompatible(d.getBloodGroup(), r.getRequiredBloodGroup())
+                            && cityDistanceService.isWithinMaxKm(d.getCity(), r.getCity(), CityDistanceService.DEFAULT_MAX_KM)) {
+                        candidates.add(d.getDonorId());
+                        donorAdj.get(d.getDonorId()).add(r.getRecipientId());
+                        totalEdges++;
+                    }
+                }
+                recAdj.put(r.getRecipientId(), candidates);
+            }
+
+            // Run Kuhn with deterministic op counting
+            long kuhnStart = System.nanoTime();
+            Map<String, String> kuhnMatch = new HashMap<>();
+            long[] kuhnOps = new long[]{0L};
+            int kuhnSize = 0;
+            List<String> dummyPath = new ArrayList<>();
+            for (Recipient r : recipients) {
+                Set<String> visited = new HashSet<>();
+                dummyPath.clear();
+                if (kuhnDfs(r.getRecipientId(), recAdj, kuhnMatch, visited, dummyPath, kuhnOps)) {
+                    kuhnSize++;
+                }
+            }
+            double kuhnMs = (System.nanoTime() - kuhnStart) / 1_000_000.0;
+
+            // Run Hopcroft-Karp on identical graph
+            List<String> donorIds = donors.stream().map(Donor::getDonorId).collect(Collectors.toList());
+            List<String> recipientIds = recipients.stream().map(Recipient::getRecipientId).collect(Collectors.toList());
+            HopcroftKarpMatcher.Result hk = hopcroftKarpMatcher.match(donorIds, recipientIds, donorAdj);
+
+            if (hk.getMatchingSize() != kuhnSize) {
+                throw new IllegalStateException("Invariant violated at size " + size + ": HK=" + hk.getMatchingSize() + " != Kuhn=" + kuhnSize);
+            }
+
+            points.add(new BenchmarkResponse.BenchmarkPoint(
+                    size,
+                    size * 2,
+                    totalEdges,
+                    hk.getMatchingSize(),
+                    kuhnOps[0],
+                    hk.getOperationCount(),
+                    kuhnMs,
+                    hk.getElapsedMs()
+            ));
+        }
+
+        return new BenchmarkResponse(
+                seed,
+                "Deterministic seeded bipartite graphs using RBC compatibility rules and city-distances.json (maxKm=250). Operations count edge/vertex inspections.",
+                points
+        );
+    }
+
+    private Map<String, List<String>> buildDonorAdjacency(List<String> donorIds,
+                                                          List<Recipient> targetRecipients,
+                                                          Map<String, List<String>> recipientAdj) {
+        Map<String, List<String>> donorAdj = new LinkedHashMap<>();
+        for (String dId : donorIds) {
+            donorAdj.put(dId, new ArrayList<>());
+        }
+        for (Recipient r : targetRecipients) {
+            List<String> candidates = recipientAdj.getOrDefault(r.getRecipientId(), Collections.emptyList());
+            for (String dId : candidates) {
+                donorAdj.computeIfAbsent(dId, k -> new ArrayList<>()).add(r.getRecipientId());
+            }
+        }
+        return donorAdj;
     }
 
     /**
@@ -246,11 +402,13 @@ public class MatchingService {
                             Map<String, List<String>> adj,
                             Map<String, String> donorMatch,
                             Set<String> visitedDonors,
-                            List<String> pathSnapshot) {
+                            List<String> pathSnapshot,
+                            long[] ops) {
 
         List<String> donorNeighbors = adj.getOrDefault(recipientId, Collections.emptyList());
 
         for (String donorId : donorNeighbors) {
+            ops[0]++;
             if (!visitedDonors.contains(donorId)) {
                 visitedDonors.add(donorId);
 
@@ -265,7 +423,7 @@ public class MatchingService {
                 // Case 2: Donor is currently matched to another recipient.
                 // Attempt to recursively find an alternating/augmenting path for that matched recipient.
                 String previouslyMatchedRecipient = donorMatch.get(donorId);
-                if (kuhnDfs(previouslyMatchedRecipient, adj, donorMatch, visitedDonors, pathSnapshot)) {
+                if (kuhnDfs(previouslyMatchedRecipient, adj, donorMatch, visitedDonors, pathSnapshot, ops)) {
                     donorMatch.put(donorId, recipientId);
                     pathSnapshot.add(0, donorId);
                     pathSnapshot.add(0, recipientId);

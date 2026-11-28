@@ -132,6 +132,55 @@ public class MatchingResponse {
         }
     }
 
+    public static class PhaseTraceEntry {
+        private int phaseNumber;
+        private int layerCount;
+        private int augmentingPathsFound;
+        private int matchingSizeAfterPhase;
+
+        public PhaseTraceEntry() {
+        }
+
+        public PhaseTraceEntry(int phaseNumber, int layerCount, int augmentingPathsFound, int matchingSizeAfterPhase) {
+            this.phaseNumber = phaseNumber;
+            this.layerCount = layerCount;
+            this.augmentingPathsFound = augmentingPathsFound;
+            this.matchingSizeAfterPhase = matchingSizeAfterPhase;
+        }
+
+        public int getPhaseNumber() {
+            return phaseNumber;
+        }
+
+        public void setPhaseNumber(int phaseNumber) {
+            this.phaseNumber = phaseNumber;
+        }
+
+        public int getLayerCount() {
+            return layerCount;
+        }
+
+        public void setLayerCount(int layerCount) {
+            this.layerCount = layerCount;
+        }
+
+        public int getAugmentingPathsFound() {
+            return augmentingPathsFound;
+        }
+
+        public void setAugmentingPathsFound(int augmentingPathsFound) {
+            this.augmentingPathsFound = augmentingPathsFound;
+        }
+
+        public int getMatchingSizeAfterPhase() {
+            return matchingSizeAfterPhase;
+        }
+
+        public void setMatchingSizeAfterPhase(int matchingSizeAfterPhase) {
+            this.matchingSizeAfterPhase = matchingSizeAfterPhase;
+        }
+    }
+
     private List<MatchedPair> matchedPairs;
     private List<Recipient> unmatchedRecipients;
     private List<Donor> unmatchedDonors;
@@ -143,6 +192,10 @@ public class MatchingResponse {
     private boolean urgencyOrderingApplied;
     private String mode;
     private Double maxKm;
+    private String algorithm;
+    private List<PhaseTraceEntry> phaseTrace;
+    private long operationCount;
+    private double elapsedMs;
 
     public MatchingResponse() {
     }
@@ -233,5 +286,37 @@ public class MatchingResponse {
 
     public void setMaxKm(Double maxKm) {
         this.maxKm = maxKm;
+    }
+
+    public String getAlgorithm() {
+        return algorithm;
+    }
+
+    public void setAlgorithm(String algorithm) {
+        this.algorithm = algorithm;
+    }
+
+    public List<PhaseTraceEntry> getPhaseTrace() {
+        return phaseTrace;
+    }
+
+    public void setPhaseTrace(List<PhaseTraceEntry> phaseTrace) {
+        this.phaseTrace = phaseTrace;
+    }
+
+    public long getOperationCount() {
+        return operationCount;
+    }
+
+    public void setOperationCount(long operationCount) {
+        this.operationCount = operationCount;
+    }
+
+    public double getElapsedMs() {
+        return elapsedMs;
+    }
+
+    public void setElapsedMs(double elapsedMs) {
+        this.elapsedMs = elapsedMs;
     }
 }
