@@ -146,11 +146,22 @@ window.API = {
     return this.request(`/graph/traverse?start=${encodeURIComponent(startNode)}&type=${type}&mode=${mode}`);
   },
 
-  // Matching (Kuhn)
-  computeMatching(mode = 'PREFERRED', orderByUrgency = true, recipientIds = null) {
+  // Matching (Kuhn / Hopcroft-Karp / Hungarian)
+  computeMatching(mode = 'PREFERRED', orderByUrgency = true, recipientIds = null, options = {}) {
+    const payload = { mode, orderByUrgency, recipientIds };
+    if (options && options.algorithm) payload.algorithm = options.algorithm;
+    if (options && options.maxKm !== undefined && options.maxKm !== null && options.maxKm !== '') {
+      payload.maxKm = Number(options.maxKm);
+    }
+    if (options && options.weights) payload.weights = options.weights;
+
     return this.request('/matching', {
       method: 'POST',
-      body: JSON.stringify({ mode, orderByUrgency, recipientIds })
+      body: JSON.stringify(payload)
     });
+  },
+
+  getMatchingBenchmark(sizes = '10,25,50,100,200', seed = 42) {
+    return this.request(`/matching/benchmark?sizes=${encodeURIComponent(sizes)}&seed=${encodeURIComponent(seed)}`);
   }
 };

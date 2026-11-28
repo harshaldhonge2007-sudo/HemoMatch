@@ -120,8 +120,9 @@ window.CommandPalette = {
       { label: 'Math Lab: Set Theory Lab', category: 'Academic', icon: Icons.flask(), action: () => { AppState.setLayer('math'); Router.navigate('math-set-lab'); } },
       { label: 'Math Lab: Graph Theory Lab (BFS/DFS)', category: 'Academic', icon: Icons.network(), action: () => { AppState.setLayer('math'); Router.navigate('math-graph-lab'); } },
       { label: 'Math Lab: Kuhn Matching Lab (Augmenting Paths)', category: 'Academic', icon: Icons.sparkles(), action: () => { AppState.setLayer('math'); Router.navigate('math-matching-lab'); } },
+      { label: 'Math Lab: Optimization (Hopcroft-Karp, Hungarian, Hall)', category: 'Academic', icon: Icons.sparkles(), action: () => { AppState.setLayer('math'); Router.navigate('math-optimization'); } },
       { label: 'Math Lab: 8x8 Compatibility Matrix', category: 'Academic', icon: Icons.drop(), action: () => { AppState.setLayer('math'); Router.navigate('math-matrix'); } },
-      { label: 'Math Lab: 20 Viva Questions & Guide', category: 'Academic', icon: Icons.info(), action: () => { AppState.setLayer('math'); Router.navigate('math-viva'); } },
+      { label: 'Math Lab: 30 Viva Questions & Guide', category: 'Academic', icon: Icons.info(), action: () => { AppState.setLayer('math'); Router.navigate('math-viva'); } },
 
       // Quick Actions
       { label: '+ Register New Donor', category: 'Action', icon: Icons.userPlus(), action: () => Drawer.open('add-donor') },

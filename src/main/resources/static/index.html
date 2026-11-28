@@ -91,13 +91,14 @@
           <li class="nav-item"><a href="#about"><span class="nav-index">07</span>About</a></li>
         </ul>
 
-        <!-- Layer B Nav Menu (Math Lab 01-05) -->
+        <!-- Layer B Nav Menu (Math Lab 01-06) -->
         <ul id="navMenuMath" class="nav-menu" role="tablist" style="display: none;">
           <li class="nav-item"><a href="#math-set-lab"><span class="nav-index">01</span>Set Lab (&cap;, &cup;, \)</a></li>
           <li class="nav-item"><a href="#math-graph-lab"><span class="nav-index">02</span>Graph Lab (G=(V,E))</a></li>
           <li class="nav-item"><a href="#math-matching-lab"><span class="nav-index">03</span>Kuhn Matching Lab</a></li>
-          <li class="nav-item"><a href="#math-matrix"><span class="nav-index">04</span>Compatibility Matrix</a></li>
-          <li class="nav-item"><a href="#math-viva"><span class="nav-index">05</span>Viva Guide (20 Q&amp;As)</a></li>
+          <li class="nav-item"><a href="#math-optimization"><span class="nav-index">04</span>Optimization</a></li>
+          <li class="nav-item"><a href="#math-matrix"><span class="nav-index">05</span>Compatibility Matrix</a></li>
+          <li class="nav-item"><a href="#math-viva"><span class="nav-index">06</span>Viva Guide (30 Q&amp;As)</a></li>
         </ul>
       </div>
     </nav>
@@ -375,7 +376,7 @@
         <!-- Control Bar -->
         <div class="card" style="margin-bottom: var(--space-6);">
           <div class="allocation-controls-bar">
-            <div style="display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap;">
+            <div style="display: flex; gap: var(--space-4); align-items: flex-end; flex-wrap: wrap;">
               <div>
                 <label for="selectAllocLocationMode" style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 4px;">Location Mode:</label>
                 <select id="selectAllocLocationMode" class="form-control" style="width: auto;">
@@ -384,7 +385,21 @@
                 </select>
               </div>
 
-              <div style="display: flex; align-items: center; gap: 8px; margin-top: 18px;">
+              <div>
+                <label for="selectAllocAlgorithm" style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 4px;">Algorithm:</label>
+                <select id="selectAllocAlgorithm" class="form-control" style="width: auto;">
+                  <option value="KUHN" selected>Kuhn (Default Unweighted)</option>
+                  <option value="HOPCROFT_KARP">Hopcroft-Karp (O(E&middot;&radic;V))</option>
+                  <option value="HUNGARIAN">Weighted (Hungarian O(n&sup3;))</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="inputAllocMaxKm" style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 4px;">Max Distance (km):</label>
+                <input type="number" id="inputAllocMaxKm" class="form-control" value="250" min="0" max="2000" step="10" style="width: 110px;">
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 8px; padding-bottom: 8px;">
                 <label class="switch-toggle">
                   <input type="checkbox" id="chkAllocPrioritizeUrgency" checked>
                   <span class="switch-slider"></span>
@@ -393,7 +408,10 @@
               </div>
             </div>
 
-            <div style="display: flex; gap: 10px; align-items: center;">
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+              <button id="btnCompareAllocations" class="btn btn-outline btn-sm" type="button">
+                <span>Compare Unweighted vs. Weighted</span>
+              </button>
               <button id="btnReplayAllocation" class="btn btn-outline btn-sm">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                 <span>Replay Animation</span>
@@ -407,6 +425,59 @@
               </button>
             </div>
           </div>
+
+          <!-- Collapsible Priorities Panel (Weighted Objective Sliders) -->
+          <details id="allocPrioritiesPanel" class="ledger-accordion">
+            <summary>
+              <span>Priorities // Weighted Objective W(d,r) = &alpha;&middot;U(r) + &beta;&middot;S(d) + &gamma;&middot;P(d,r)</span>
+              <span style="color: var(--ink-muted);">Click to adjust sliders</span>
+            </summary>
+            <div class="ledger-accordion-body">
+              <div class="priority-sliders-grid">
+                <div class="priority-slider-item">
+                  <div class="priority-slider-head">
+                    <label for="sliderAllocUrgency">URGENCY WEIGHT (&alpha;)</label>
+                    <strong id="valAllocUrgency" class="tabular-nums">1.0</strong>
+                  </div>
+                  <input type="range" id="sliderAllocUrgency" min="0" max="3" step="0.1" value="1.0" style="width: 100%;">
+                  <div style="font-size: 0.74rem; color: var(--ink-muted); margin-top: 4px;">Prioritizes CRITICAL (100) &gt; HIGH (60) &gt; MEDIUM (30) &gt; LOW (10)</div>
+                </div>
+                <div class="priority-slider-item">
+                  <div class="priority-slider-head">
+                    <label for="sliderAllocScarcity">DONOR SCARCITY (&beta;)</label>
+                    <strong id="valAllocScarcity" class="tabular-nums">30</strong>
+                  </div>
+                  <input type="range" id="sliderAllocScarcity" min="0" max="100" step="5" value="30" style="width: 100%;">
+                  <div style="font-size: 0.74rem; color: var(--ink-muted); margin-top: 4px;">Preserves universal O- (S=0) over narrow AB+ (S=1)</div>
+                </div>
+                <div class="priority-slider-item">
+                  <div class="priority-slider-head">
+                    <label for="sliderAllocProximity">PROXIMITY DECAY (&gamma;)</label>
+                    <strong id="valAllocProximity" class="tabular-nums">40</strong>
+                  </div>
+                  <input type="range" id="sliderAllocProximity" min="0" max="100" step="5" value="40" style="width: 100%;">
+                  <div style="font-size: 0.74rem; color: var(--ink-muted); margin-top: 4px;">Distance decay exp(-km / &tau;) with &tau; = 150 km</div>
+                </div>
+              </div>
+              <div style="margin-top: var(--space-3); display: flex; justify-content: flex-end;">
+                <button id="btnApplyWeightedPriorities" type="button" class="btn btn-primary btn-sm">
+                  Apply Weighted Hungarian Allocation
+                </button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Side-by-Side Unweighted vs Weighted Compare Panel -->
+        <div id="allocComparePanel" class="card" style="display: none; margin-bottom: var(--space-6);">
+          <div class="card-header">
+            <div>
+              <span class="ledger-section-kicker">Comparison // Unweighted Kuhn vs. Weighted Hungarian</span>
+              <h3 style="margin-top: 2px;">Allocation Comparison (Same Maximum Cardinality, Weight-Optimized)</h3>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="btnCloseComparePanel">Close Compare</button>
+          </div>
+          <div id="allocCompareContent"></div>
         </div>
 
         <!-- Summary Metric Tiles -->
@@ -482,6 +553,7 @@
                   <th>Assigned Donor</th>
                   <th>Donor Blood</th>
                   <th>Proximity</th>
+                  <th>Weight (W)</th>
                 </tr>
               </thead>
               <tbody id="tbodyMatchedAllocations"></tbody>
@@ -853,12 +925,12 @@
         </div>
       </section>
 
-      <!-- ROUTE: MATH LAB MATCHING LAB (KUHN'S ALGORITHM) -->
+      <!-- ROUTE: MATH LAB MATCHING & OPTIMIZATION LAB -->
       <section id="viewMathMatchingLab" class="view-route">
         <div class="view-header">
           <div class="view-header-title">
-            <h1 style="color: var(--color-math-600);">Kuhn's Maximum Bipartite Matching Lab</h1>
-            <p>DFS-based augmenting path algorithm for finding maximum cardinality matching $|M|$ in $O(V \cdot E)$ time.</p>
+            <h1 style="color: var(--color-math-600);">Matching &amp; Optimization Workbench</h1>
+            <p>Kuhn's $O(V \cdot E)$, Hopcroft-Karp $O(E\sqrt{V})$, Hungarian $O(n^3)$ weighted assignment, and Hall/K&ouml;nig diagnostics.</p>
           </div>
           <div class="view-header-actions">
             <span class="badge" id="mathMatchingSizeBadge" style="background: var(--color-math-50); color: var(--color-math-600); font-family: var(--font-mono); font-size: 0.9rem; padding: 6px 14px;">
@@ -867,87 +939,221 @@
           </div>
         </div>
 
-        <!-- Controls -->
-        <div class="card" style="margin-bottom: var(--space-6);">
-          <div style="display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap; justify-content: space-between;">
-            <div style="display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap;">
-              <div>
-                <label for="selectMathMatchingMode" style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 4px;">Location Mode:</label>
-                <select id="selectMathMatchingMode" class="form-control" style="width: auto;">
-                  <option value="PREFERRED" selected>PREFERRED (Rank same-city first)</option>
-                  <option value="STRICT">STRICT (Same city strictly required)</option>
-                </select>
+        <!-- Sub-Tab Switcher inside Matching Lab -->
+        <div class="ledger-subtabs" role="tablist" aria-label="Matching Lab Tabs">
+          <button type="button" id="btnSubtabKuhn" class="ledger-subtab-btn active" role="tab" aria-selected="true">
+            01 // Kuhn Augmenting Path Console
+          </button>
+          <button type="button" id="btnSubtabOptimization" class="ledger-subtab-btn" role="tab" aria-selected="false">
+            02 // Optimization (Hopcroft-Karp &middot; Benchmark &middot; Hungarian &middot; Hall)
+          </button>
+        </div>
+
+        <!-- SUB-PANEL A: KUHN TRACE -->
+        <div id="panelMathKuhnTab">
+          <!-- Controls -->
+          <div class="card" style="margin-bottom: var(--space-6);">
+            <div style="display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap; justify-content: space-between;">
+              <div style="display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap;">
+                <div>
+                  <label for="selectMathMatchingMode" style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 4px;">Location Mode:</label>
+                  <select id="selectMathMatchingMode" class="form-control" style="width: auto;">
+                    <option value="PREFERRED" selected>PREFERRED (Rank same-city first)</option>
+                    <option value="STRICT">STRICT (Same city strictly required)</option>
+                  </select>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 8px; margin-top: 18px;">
+                  <label class="switch-toggle">
+                    <input type="checkbox" id="chkMathUrgencyOrdering" checked>
+                    <span class="switch-slider"></span>
+                  </label>
+                  <span style="font-size: 0.88rem; font-weight: 600;">Urgency Pre-Sorting Heuristic</span>
+                </div>
               </div>
 
-              <div style="display: flex; align-items: center; gap: 8px; margin-top: 18px;">
-                <label class="switch-toggle">
-                  <input type="checkbox" id="chkMathUrgencyOrdering" checked>
-                  <span class="switch-slider"></span>
-                </label>
-                <span style="font-size: 0.88rem; font-weight: 600;">Urgency Pre-Sorting Heuristic</span>
+              <button id="btnRunMathKuhnMatching" class="btn btn-accent" onclick="MatchingLabPage.computeKuhnMatching()">
+                Execute Kuhn Algorithm
+              </button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Terminal Trace Box -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Kuhn Augmenting Path Execution Trace</h3>
+                <span class="badge" style="background: var(--bg-subtle); color: var(--text-muted); font-size: 0.75rem;">Terminal Log</span>
               </div>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: var(--space-3);">
+                Live log showing alternating augmenting path discovery and reassignment:
+              </p>
+              <div class="math-terminal-box" id="kuhnTerminalConsole"></div>
             </div>
 
-            <button id="btnRunMathKuhnMatching" class="btn btn-accent" onclick="MatchingLabPage.computeKuhnMatching()">
-              Execute Kuhn Algorithm
-            </button>
+            <!-- Berge's Lemma & Complexity -->
+            <div>
+              <div class="card" style="margin-bottom: var(--space-6);">
+                <div class="card-header">
+                  <h3>Theoretical Foundations: Berge's Lemma</h3>
+                </div>
+                <p style="font-size: 0.9rem; line-height: 1.6; margin-bottom: var(--space-3);">
+                  <strong>Theorem:</strong> A matching $M \subseteq E$ in bipartite graph $G$ is a maximum matching if and only if there is <strong>no augmenting path</strong> in $G$ relative to $M$.
+                </p>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5;">
+                  An augmenting path starts and ends at free (unmatched) vertices. Inverting edge states along an augmenting path increases matching cardinality $|M|$ by exactly 1.
+                </p>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Time &amp; Space Complexity Analysis</h3>
+                </div>
+                <pre id="mathComplexityBox" style="font-family: var(--font-mono); font-size: 0.84rem; white-space: pre-wrap; color: var(--text-main); line-height: 1.6;"></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Matched Pairs -->
+          <div class="card" style="margin-top: var(--space-6);">
+            <div class="card-header">
+              <h3>Computed Maximum Matching Pairs</h3>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Recipient Vertex (R)</th>
+                    <th>Blood</th>
+                    <th>Matched Donor Vertex (D)</th>
+                    <th>Blood</th>
+                    <th>Proximity Mode</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyMathMatchingPairs"></tbody>
+              </table>
+            </div>
           </div>
         </div>
 
-        <div class="grid-2">
-          <!-- Terminal Trace Box -->
-          <div class="card">
-            <div class="card-header">
-              <h3>Kuhn Augmenting Path Execution Trace</h3>
-              <span class="badge" style="background: var(--bg-subtle); color: var(--text-muted); font-size: 0.75rem;">Terminal Log</span>
+        <!-- SUB-PANEL B: OPTIMIZATION WORKBENCH -->
+        <div id="panelMathOptimizationTab" style="display: none;">
+          <!-- Controls -->
+          <div class="card" style="margin-bottom: var(--space-6);">
+            <div style="display: flex; gap: var(--space-4); align-items: flex-end; flex-wrap: wrap; justify-content: space-between;">
+              <div style="display: flex; gap: var(--space-4); align-items: flex-end; flex-wrap: wrap;">
+                <div>
+                  <label for="selectOptMode" style="font-size: 0.82rem; font-weight: 600; display: block; margin-bottom: 4px;">Location Mode:</label>
+                  <select id="selectOptMode" class="form-control" style="width: auto;">
+                    <option value="PREFERRED" selected>PREFERRED (maxKm)</option>
+                    <option value="STRICT">STRICT (Same-city)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="inputOptMaxKm" style="font-size: 0.82rem; font-weight: 600; display: block; margin-bottom: 4px;">maxKm:</label>
+                  <input type="number" id="inputOptMaxKm" class="form-control" value="250" min="0" max="2000" step="10" style="width: 96px;">
+                </div>
+                <div>
+                  <label for="inputOptAlpha" style="font-size: 0.82rem; font-weight: 600; display: block; margin-bottom: 4px;">&alpha; (Urgency):</label>
+                  <input type="number" id="inputOptAlpha" class="form-control" value="1.0" step="0.1" style="width: 82px;">
+                </div>
+                <div>
+                  <label for="inputOptBeta" style="font-size: 0.82rem; font-weight: 600; display: block; margin-bottom: 4px;">&beta; (Scarcity):</label>
+                  <input type="number" id="inputOptBeta" class="form-control" value="30" step="5" style="width: 82px;">
+                </div>
+                <div>
+                  <label for="inputOptGamma" style="font-size: 0.82rem; font-weight: 600; display: block; margin-bottom: 4px;">&gamma; (Proximity):</label>
+                  <input type="number" id="inputOptGamma" class="form-control" value="40" step="5" style="width: 82px;">
+                </div>
+                <div>
+                  <label for="inputOptTau" style="font-size: 0.82rem; font-weight: 600; display: block; margin-bottom: 4px;">&tau; (km):</label>
+                  <input type="number" id="inputOptTau" class="form-control" value="150" step="10" style="width: 82px;">
+                </div>
+              </div>
+              <div style="display: flex; gap: 10px;">
+                <button id="btnRunOptSuite" type="button" class="btn btn-primary btn-sm">Run Optimization Suite</button>
+                <button id="btnRunOptBenchmark" type="button" class="btn btn-outline btn-sm">Run Benchmark (Seed 42)</button>
+              </div>
             </div>
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: var(--space-3);">
-              Live log showing alternating augmenting path discovery and reassignment:
-            </p>
-            <div class="math-terminal-box" id="kuhnTerminalConsole"></div>
           </div>
 
-          <!-- Berge's Lemma & Complexity -->
-          <div>
-            <div class="card" style="margin-bottom: var(--space-6);">
+          <!-- (a) Hopcroft-Karp Phase Trace & (b) SVG Benchmark Chart -->
+          <div class="grid-2" style="margin-bottom: var(--space-6);">
+            <div class="card">
               <div class="card-header">
-                <h3>Theoretical Foundations: Berge's Lemma</h3>
+                <h3>(a) Hopcroft-Karp Phase Trace (O(E&middot;&radic;V))</h3>
+                <span class="badge" id="hkOpsBadge">Ops: --</span>
               </div>
-              <p style="font-size: 0.9rem; line-height: 1.6; margin-bottom: var(--space-3);">
-                <strong>Theorem:</strong> A matching $M \subseteq E$ in bipartite graph $G$ is a maximum matching if and only if there is <strong>no augmenting path</strong> in $G$ relative to $M$.
-              </p>
-              <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5;">
-                An augmenting path starts and ends at free (unmatched) vertices. Inverting edge states along an augmenting path increases matching cardinality $|M|$ by exactly 1.
-              </p>
+              <div class="table-container" style="margin-bottom: var(--space-3);">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Phase</th>
+                      <th>BFS Layers</th>
+                      <th>Augmenting Paths</th>
+                      <th>Cumulative |M|</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyHkPhaseTable"></tbody>
+                </table>
+              </div>
+              <div class="math-terminal-box" id="hkPhaseTerminalConsole" style="max-height: 220px;"></div>
             </div>
 
             <div class="card">
               <div class="card-header">
-                <h3>Time &amp; Space Complexity Analysis</h3>
+                <h3>(b) Deterministic Operations Benchmark: Kuhn vs. Hopcroft-Karp</h3>
+                <span class="badge" id="benchmarkWinnerBadge" style="border-color: var(--crimson); color: var(--crimson);">Winner: HK</span>
               </div>
-              <pre id="mathComplexityBox" style="font-family: var(--font-mono); font-size: 0.84rem; white-space: pre-wrap; color: var(--text-main); line-height: 1.6;"></pre>
+              <div class="benchmark-svg-wrap">
+                <svg id="benchmarkSvgChart" viewBox="0 0 680 270" style="width: 100%; height: auto;" role="img" aria-label="Operations versus graph size chart comparing Kuhn and Hopcroft-Karp"></svg>
+              </div>
+              <div class="table-container" style="margin-top: var(--space-3);">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Size / Side</th>
+                      <th>Edges |E|</th>
+                      <th>|M|</th>
+                      <th>Kuhn Ops</th>
+                      <th>HK Ops</th>
+                      <th>ms (Kuhn / HK)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyBenchmarkResults"></tbody>
+                </table>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Matched Pairs -->
-        <div class="card" style="margin-top: var(--space-6);">
-          <div class="card-header">
-            <h3>Computed Maximum Matching Pairs</h3>
+          <!-- (c) Weight Matrix Heatmap & Dual Variables -->
+          <div class="card" style="margin-bottom: var(--space-6);">
+            <div class="card-header">
+              <div>
+                <h3>(c) Hungarian Weight Matrix Heatmap &amp; LP Dual Variables (u, v)</h3>
+                <p style="font-size: 0.84rem; color: var(--ink-muted); margin-top: 2px;">
+                  Cells show W(d,r) = &alpha;&middot;U(r) + &beta;&middot;S(d) + &gamma;&middot;P(d,r). Crimson-bordered ★ cells indicate chosen cardinality-first assignments.
+                </p>
+              </div>
+              <span class="badge" id="hungarianTotalWeightBadge">Total W = --</span>
+            </div>
+            <div class="table-container" id="hungarianHeatmapContainer" style="margin-bottom: var(--space-5);"></div>
+            <div class="grid-2" id="hungarianDualsContainer"></div>
           </div>
-          <div class="table-container">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Recipient Vertex (R)</th>
-                  <th>Blood</th>
-                  <th>Matched Donor Vertex (D)</th>
-                  <th>Blood</th>
-                  <th>Proximity Mode</th>
-                </tr>
-              </thead>
-              <tbody id="tbodyMathMatchingPairs"></tbody>
-            </table>
+
+          <!-- (d) Hall's Deficiency Set & Konig Minimum Vertex Cover -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>(d) Hall's Theorem Deficiency Witnesses &amp; K&ouml;nig Minimum Vertex Cover</h3>
+                <p style="font-size: 0.84rem; color: var(--ink-muted); margin-top: 2px;">
+                  For each unmatched patient, alternating-path reachability produces S with |N(S)| &lt; |S|, and K&ouml;nig's cover satisfies |C| = |M|.
+                </p>
+              </div>
+              <span class="badge" id="konigStatusBadge">K&ouml;nig |C| = |M|</span>
+            </div>
+            <div id="hallDeficiencyContainer"></div>
+            <div id="konigCoverContainer" style="margin-top: var(--space-4);"></div>
           </div>
         </div>
       </section>
@@ -978,7 +1184,7 @@
         <div class="view-header">
           <div class="view-header-title">
             <h1 style="color: var(--color-math-600);">Viva &amp; Oral Defense Guide</h1>
-            <p>20 essential Discrete Mathematics viva questions with concise model answers for examiners.</p>
+            <p>30 essential Discrete Mathematics viva questions with concise model answers for examiners.</p>
           </div>
         </div>
 
@@ -1050,25 +1256,25 @@
 
   <!-- JavaScript Modules -->
   <script src="js/icons.js?v=5"></script>
-  <script src="js/api.js?v=5"></script>
-  <script src="js/state.js?v=5"></script>
-  <script src="js/motion/ledger-motion.js?v=5"></script>
-  <script src="js/motion/hero-physics.js?v=5"></script>
-  <script src="js/ui/toast.js?v=5"></script>
-  <script src="js/ui/drawer.js?v=5"></script>
-  <script src="js/ui/command-palette.js?v=5"></script>
-  <script src="js/ui/demo-guide.js?v=5"></script>
-  <script src="js/pages/dashboard.js?v=5"></script>
-  <script src="js/pages/find-donors.js?v=5"></script>
-  <script src="js/pages/donors.js?v=5"></script>
-  <script src="js/pages/patients.js?v=5"></script>
-  <script src="js/pages/smart-allocation.js?v=5"></script>
-  <script src="js/pages/network-map.js?v=5"></script>
-  <script src="js/mathlab/set-lab.js?v=5"></script>
-  <script src="js/mathlab/graph-lab.js?v=5"></script>
-  <script src="js/mathlab/matching-lab.js?v=5"></script>
-  <script src="js/mathlab/matrix-viva.js?v=5"></script>
-  <script src="js/router.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/api.js?v=6"></script>
+  <script src="js/state.js?v=6"></script>
+  <script src="js/motion/ledger-motion.js?v=6"></script>
+  <script src="js/motion/hero-physics.js?v=6"></script>
+  <script src="js/ui/toast.js?v=6"></script>
+  <script src="js/ui/drawer.js?v=6"></script>
+  <script src="js/ui/command-palette.js?v=6"></script>
+  <script src="js/ui/demo-guide.js?v=6"></script>
+  <script src="js/pages/dashboard.js?v=6"></script>
+  <script src="js/pages/find-donors.js?v=6"></script>
+  <script src="js/pages/donors.js?v=6"></script>
+  <script src="js/pages/patients.js?v=6"></script>
+  <script src="js/pages/smart-allocation.js?v=6"></script>
+  <script src="js/pages/network-map.js?v=6"></script>
+  <script src="js/mathlab/set-lab.js?v=6"></script>
+  <script src="js/mathlab/graph-lab.js?v=6"></script>
+  <script src="js/mathlab/matching-lab.js?v=6"></script>
+  <script src="js/mathlab/matrix-viva.js?v=6"></script>
+  <script src="js/router.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>

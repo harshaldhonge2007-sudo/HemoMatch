@@ -949,3 +949,133 @@
   background: transparent;
   color: var(--ink-muted);
 }
+
+/* ========================================================
+   LEDGER ADDITIVE: PRIORITIES, COMPARE, OPTIMIZATION LAB
+   ======================================================== */
+.ledger-accordion {
+  border: var(--border-thin) solid var(--rule);
+  background: var(--paper-elevated);
+  margin-top: var(--space-4);
+}
+
+.ledger-accordion > summary {
+  padding: var(--space-3) var(--space-4);
+  background: var(--paper-alt);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ledger-accordion-body {
+  padding: var(--space-4);
+  border-top: var(--border-thin) solid var(--rule-hairline);
+}
+
+.priority-sliders-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--space-4);
+}
+
+.priority-slider-item {
+  border: var(--border-thin) solid var(--rule-hairline);
+  padding: var(--space-3);
+  background: var(--paper);
+}
+
+.priority-slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  margin-bottom: var(--space-2);
+}
+
+.compare-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: var(--border-thin) solid var(--rule);
+  background: var(--paper);
+  margin-bottom: var(--space-4);
+}
+
+.compare-strip-cell {
+  padding: var(--space-3) var(--space-4);
+  border-right: var(--border-thin) solid var(--rule-hairline);
+}
+
+.compare-strip-cell:last-child {
+  border-right: none;
+}
+
+.compare-row-changed {
+  background: rgba(158, 19, 27, 0.06);
+}
+
+.ledger-subtabs {
+  display: flex;
+  border-bottom: var(--border-thick) solid var(--rule);
+  margin-bottom: var(--space-6);
+  gap: 0;
+}
+
+.ledger-subtab-btn {
+  padding: var(--space-3) var(--space-5);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: transparent;
+  color: var(--ink-muted);
+  border: none;
+  border-right: var(--border-thin) solid var(--rule-hairline);
+  cursor: pointer;
+}
+
+.ledger-subtab-btn.active {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.heatmap-cell {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  min-width: 58px;
+}
+
+.heatmap-cell.is-assigned {
+  border: 2px solid var(--crimson) !important;
+  color: var(--crimson);
+  font-weight: 700;
+}
+
+.benchmark-svg-wrap {
+  width: 100%;
+  background: var(--paper-elevated);
+  border: var(--border-thin) solid var(--rule);
+  padding: var(--space-4);
+}
+
+.hall-witness-card {
+  border: var(--border-thin) solid var(--rule);
+  border-left: 3px solid var(--crimson);
+  background: var(--paper-elevated);
+  padding: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+@media (max-width: 820px) {
+  .compare-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
