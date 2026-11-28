@@ -298,6 +298,154 @@ public class MatchingResponse {
         }
     }
 
+    public static class HallExplanation {
+        private String unmatchedRecipientId;
+        private List<String> deficiencySetS;
+        private List<String> neighborhoodNS;
+        private int deficiencySize;
+        private int neighborhoodSize;
+        private int deficit;
+        private String reason;
+
+        public HallExplanation() {
+        }
+
+        public HallExplanation(String unmatchedRecipientId,
+                               List<String> deficiencySetS,
+                               List<String> neighborhoodNS,
+                               int deficiencySize,
+                               int neighborhoodSize,
+                               int deficit,
+                               String reason) {
+            this.unmatchedRecipientId = unmatchedRecipientId;
+            this.deficiencySetS = deficiencySetS;
+            this.neighborhoodNS = neighborhoodNS;
+            this.deficiencySize = deficiencySize;
+            this.neighborhoodSize = neighborhoodSize;
+            this.deficit = deficit;
+            this.reason = reason;
+        }
+
+        public String getUnmatchedRecipientId() {
+            return unmatchedRecipientId;
+        }
+
+        public void setUnmatchedRecipientId(String unmatchedRecipientId) {
+            this.unmatchedRecipientId = unmatchedRecipientId;
+        }
+
+        public List<String> getDeficiencySetS() {
+            return deficiencySetS;
+        }
+
+        public void setDeficiencySetS(List<String> deficiencySetS) {
+            this.deficiencySetS = deficiencySetS;
+        }
+
+        public List<String> getNeighborhoodNS() {
+            return neighborhoodNS;
+        }
+
+        public void setNeighborhoodNS(List<String> neighborhoodNS) {
+            this.neighborhoodNS = neighborhoodNS;
+        }
+
+        public int getDeficiencySize() {
+            return deficiencySize;
+        }
+
+        public void setDeficiencySize(int deficiencySize) {
+            this.deficiencySize = deficiencySize;
+        }
+
+        public int getNeighborhoodSize() {
+            return neighborhoodSize;
+        }
+
+        public void setNeighborhoodSize(int neighborhoodSize) {
+            this.neighborhoodSize = neighborhoodSize;
+        }
+
+        public int getDeficit() {
+            return deficit;
+        }
+
+        public void setDeficit(int deficit) {
+            this.deficit = deficit;
+        }
+
+        public String getReason() {
+            return reason;
+        }
+
+        public void setReason(String reason) {
+            this.reason = reason;
+        }
+    }
+
+    public static class MinimumVertexCover {
+        private List<String> recipientCover;
+        private List<String> donorCover;
+        private int coverSize;
+        private int matchingSize;
+        private boolean konigVerified;
+
+        public MinimumVertexCover() {
+        }
+
+        public MinimumVertexCover(List<String> recipientCover,
+                                  List<String> donorCover,
+                                  int coverSize,
+                                  int matchingSize,
+                                  boolean konigVerified) {
+            this.recipientCover = recipientCover;
+            this.donorCover = donorCover;
+            this.coverSize = coverSize;
+            this.matchingSize = matchingSize;
+            this.konigVerified = konigVerified;
+        }
+
+        public List<String> getRecipientCover() {
+            return recipientCover;
+        }
+
+        public void setRecipientCover(List<String> recipientCover) {
+            this.recipientCover = recipientCover;
+        }
+
+        public List<String> getDonorCover() {
+            return donorCover;
+        }
+
+        public void setDonorCover(List<String> donorCover) {
+            this.donorCover = donorCover;
+        }
+
+        public int getCoverSize() {
+            return coverSize;
+        }
+
+        public void setCoverSize(int coverSize) {
+            this.coverSize = coverSize;
+        }
+
+        public int getMatchingSize() {
+            return matchingSize;
+        }
+
+        public void setMatchingSize(int matchingSize) {
+            this.matchingSize = matchingSize;
+        }
+
+        public boolean isKonigVerified() {
+            return konigVerified;
+        }
+
+        public void setKonigVerified(boolean konigVerified) {
+            this.konigVerified = konigVerified;
+        }
+    }
+
     public static class PhaseTraceEntry {
         private int phaseNumber;
         private int layerCount;
@@ -366,6 +514,8 @@ public class MatchingResponse {
     private MatchingWeights weightsUsed;
     private DualVariables dualVariables;
     private CostMatrixData costMatrix;
+    private List<HallExplanation> hallExplanations;
+    private MinimumVertexCover minimumVertexCover;
 
     public MatchingResponse() {
     }
@@ -520,5 +670,21 @@ public class MatchingResponse {
 
     public void setCostMatrix(CostMatrixData costMatrix) {
         this.costMatrix = costMatrix;
+    }
+
+    public List<HallExplanation> getHallExplanations() {
+        return hallExplanations;
+    }
+
+    public void setHallExplanations(List<HallExplanation> hallExplanations) {
+        this.hallExplanations = hallExplanations;
+    }
+
+    public MinimumVertexCover getMinimumVertexCover() {
+        return minimumVertexCover;
+    }
+
+    public void setMinimumVertexCover(MinimumVertexCover minimumVertexCover) {
+        this.minimumVertexCover = minimumVertexCover;
     }
 }

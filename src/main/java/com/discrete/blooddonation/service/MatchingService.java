@@ -36,12 +36,13 @@ public class MatchingService {
     private final CityDistanceService cityDistanceService;
     private final HopcroftKarpMatcher hopcroftKarpMatcher;
     private final HungarianMatcher hungarianMatcher;
+    private final HallTheoremExplainer hallTheoremExplainer;
 
     public MatchingService(DonorRepository donorRepository,
                            RecipientRepository recipientRepository,
                            BloodCompatibilityService bloodCompatibilityService) {
         this(donorRepository, recipientRepository, bloodCompatibilityService,
-                new CityDistanceService(), new HopcroftKarpMatcher(), new HungarianMatcher());
+                new CityDistanceService(), new HopcroftKarpMatcher(), new HungarianMatcher(), new HallTheoremExplainer());
     }
 
     public MatchingService(DonorRepository donorRepository,
@@ -49,7 +50,17 @@ public class MatchingService {
                            BloodCompatibilityService bloodCompatibilityService,
                            CityDistanceService cityDistanceService) {
         this(donorRepository, recipientRepository, bloodCompatibilityService,
-                cityDistanceService, new HopcroftKarpMatcher(), new HungarianMatcher());
+                cityDistanceService, new HopcroftKarpMatcher(), new HungarianMatcher(), new HallTheoremExplainer());
+    }
+
+    public MatchingService(DonorRepository donorRepository,
+                           RecipientRepository recipientRepository,
+                           BloodCompatibilityService bloodCompatibilityService,
+                           CityDistanceService cityDistanceService,
+                           HopcroftKarpMatcher hopcroftKarpMatcher,
+                           HungarianMatcher hungarianMatcher) {
+        this(donorRepository, recipientRepository, bloodCompatibilityService,
+                cityDistanceService, hopcroftKarpMatcher, hungarianMatcher, new HallTheoremExplainer());
     }
 
     @Autowired
@@ -58,13 +69,15 @@ public class MatchingService {
                            BloodCompatibilityService bloodCompatibilityService,
                            CityDistanceService cityDistanceService,
                            HopcroftKarpMatcher hopcroftKarpMatcher,
-                           HungarianMatcher hungarianMatcher) {
+                           HungarianMatcher hungarianMatcher,
+                           HallTheoremExplainer hallTheoremExplainer) {
         this.donorRepository = donorRepository;
         this.recipientRepository = recipientRepository;
         this.bloodCompatibilityService = bloodCompatibilityService;
         this.cityDistanceService = cityDistanceService;
         this.hopcroftKarpMatcher = hopcroftKarpMatcher;
         this.hungarianMatcher = hungarianMatcher;
+        this.hallTheoremExplainer = hallTheoremExplainer;
     }
 
     /**
@@ -339,6 +352,10 @@ public class MatchingService {
         response.setWeightsUsed(effectiveWeights);
         response.setDualVariables(dualVariables);
         response.setCostMatrix(costMatrix);
+        response.setHallExplanations(hallTheoremExplainer.explainUnmatched(
+                targetRecipients, recipientMap, adj, donorMatch, matchedRecipientIds));
+        response.setMinimumVertexCover(hallTheoremExplainer.computeMinimumVertexCover(
+                targetRecipients, adj, donorMatch, matchedRecipientIds));
 
         return response;
     }
