@@ -147,9 +147,10 @@ public class HallTheoremExplainer {
         String bloodSummary = String.join("/", bloodGroups);
         String citySummary = cities.size() == 1 ? " in " + cities.iterator().next() : "";
         String patientWord = sIds.size() == 1 ? "patient" : "patients";
+        String needVerb = sIds.size() == 1 ? "needs" : "need";
         String donorWord = nsIds.size() == 1 ? "compatible donor is" : "compatible donors are";
 
-        return sIds.size() + " " + patientWord + " (" + String.join(", ", sIds) + ") need " + bloodSummary +
+        return sIds.size() + " " + patientWord + " (" + String.join(", ", sIds) + ") " + needVerb + " " + bloodSummary +
                 citySummary + ", but only " + nsIds.size() + " " + donorWord + " available (|N(S)| = " +
                 nsIds.size() + " < |S| = " + sIds.size() + ").";
     }
