@@ -153,9 +153,7 @@ window.FindDonorsPage = {
 
                 <div class="donor-card-footer">
                   <span class="badge" style="padding: 5px 12px; font-size: 0.78rem;">Ready</span>
-                  <button class="btn btn-secondary btn-sm" onclick="Toast.info('Contact request simulated for donor ${m.donor.donorId}. (Educational model only)')">
-                    Contact
-                  </button>
+                  <span style="font-size: 0.78rem; color: var(--text-muted);">Hover for details</span>
                 </div>
               </div>
 
@@ -193,13 +191,6 @@ window.FindDonorsPage = {
 
                 <div class="donor-popup-row donor-popup-reason">
                   ${escapeHtml(m.reason)}
-                </div>
-
-                <div class="donor-popup-row donor-popup-actions">
-                  <span class="badge" style="padding: 5px 12px; font-size: 0.78rem;">Cleared</span>
-                  <button type="button" class="btn btn-primary btn-sm" onclick="Toast.info('Contact request simulated for donor ${m.donor.donorId}. (Educational model only)')">
-                    Contact Donor &rarr;
-                  </button>
                 </div>
               </div>
             </div>

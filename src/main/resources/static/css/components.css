@@ -322,6 +322,7 @@ table.data-table tbody tr:hover {
 }
 
 .switch-slider {
+  display: inline-block;
   width: 44px;
   height: 24px;
   background: var(--bg-surface-elevated);
@@ -355,28 +356,6 @@ table.data-table tbody tr:hover {
   background-color: #000000;
 }
 
-.math-bridge-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-secondary);
-  font-size: 0.78rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  text-decoration: none;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-full);
-  padding: 8px 14px;
-  transition: border-color var(--duration-fast) var(--ease-out),
-              color var(--duration-fast) var(--ease-out);
-}
-
-.math-bridge-link:hover {
-  border-color: #FFFFFF;
-  color: #FFFFFF;
-}
-
 /* ========================================================
    5. LARGE DARK FORM CONTROLS & INLINE VALIDATION
    ======================================================== */
@@ -384,7 +363,7 @@ table.data-table tbody tr:hover {
   margin-bottom: var(--space-5);
 }
 
-.form-group label {
+.form-group label:not(.switch-toggle) {
   display: block;
   font-size: 0.78rem;
   font-weight: 500;
