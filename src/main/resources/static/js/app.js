@@ -30,32 +30,8 @@ function bindGlobalHeaderEvents() {
     navReqBtn.addEventListener('click', () => Drawer.open('add-patient'));
   }
 
-  const navMathBtn = document.getElementById('btnNavToggleLayer');
-  if (navMathBtn) {
-    navMathBtn.addEventListener('click', () => {
-      AppState.toggleLayer();
-      updateLayerPill(AppState.layer);
-    });
-    updateLayerPill(AppState.layer);
-    AppState.subscribe((event, layer) => {
-      if (event === 'layer') updateLayerPill(layer);
-    });
-  }
-
   const navCmdBtn = document.getElementById('btnCmdTrigger');
   if (navCmdBtn) {
     navCmdBtn.addEventListener('click', () => CommandPalette.open());
-  }
-}
-
-function updateLayerPill(layer) {
-  const btn = document.getElementById('btnNavToggleLayer');
-  if (!btn) return;
-  if (layer === 'math') {
-    btn.textContent = 'Operations';
-    btn.classList.add('active');
-  } else {
-    btn.textContent = 'Math Lab [M]';
-    btn.classList.remove('active');
   }
 }

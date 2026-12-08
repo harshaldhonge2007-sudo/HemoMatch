@@ -50,7 +50,6 @@ window.SmartAllocationPage = {
     const algoSelect = document.getElementById('selectAllocAlgorithm');
     if (algoSelect) {
       algoSelect.onchange = () => {
-        this.syncMathBridgeLink();
         this.runAllocation(true);
       };
     }
@@ -98,16 +97,6 @@ window.SmartAllocationPage = {
         const panel = document.getElementById('allocComparePanel');
         if (panel) panel.style.display = 'none';
       };
-    }
-
-    this.syncMathBridgeLink();
-  },
-
-  syncMathBridgeLink() {
-    const bridge = document.querySelector('#viewSmartAllocation .math-bridge-link');
-    const algo = document.getElementById('selectAllocAlgorithm')?.value || 'KUHN';
-    if (bridge) {
-      bridge.setAttribute('href', algo === 'KUHN' ? '#math-matching-lab' : '#math-optimization');
     }
   },
 

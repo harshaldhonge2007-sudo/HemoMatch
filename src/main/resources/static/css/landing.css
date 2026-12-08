@@ -301,7 +301,8 @@
   transition: opacity 0.35s var(--ease-out);
 }
 
-.floating-tagline.is-hidden {
+.floating-tagline.is-hidden,
+body.has-overlay-open .floating-tagline {
   opacity: 0;
 }
 

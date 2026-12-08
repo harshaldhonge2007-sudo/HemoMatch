@@ -505,6 +505,8 @@ select.form-control {
 .drawer-body {
   padding: var(--space-6);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   flex: 1;
 }
 
@@ -564,6 +566,8 @@ select.form-control {
 .cmd-results-list {
   max-height: 360px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .cmd-item {
@@ -578,12 +582,16 @@ select.form-control {
   transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
 }
 
-.cmd-item:hover, .cmd-item.selected {
+.cmd-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+}
+
+.cmd-item.selected {
   background: #FFFFFF;
   color: #000000;
 }
 
-.cmd-item:hover .kbd-shortcut,
 .cmd-item.selected .kbd-shortcut {
   border-color: rgba(0, 0, 0, 0.35);
   color: #000000;

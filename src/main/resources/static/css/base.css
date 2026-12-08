@@ -46,12 +46,6 @@ body {
   overflow-x: hidden;
 }
 
-/* Subtle dot-grid backdrop only when Math Lab workbench is active */
-body.math-lab-active {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-
 ::selection {
   background: var(--cell-crimson);
   color: #FFFFFF;
@@ -125,14 +119,14 @@ code {
 
 /* App Shell */
 .app-shell {
-  position: relative;
-  z-index: 2;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
 
 .app-main {
+  position: relative;
+  z-index: 2;
   flex: 1;
   width: 100%;
 }
@@ -204,34 +198,6 @@ code {
   align-items: center;
   gap: var(--space-3);
   flex-wrap: wrap;
-}
-
-/* Math Lab Active Banner */
-.math-lab-banner {
-  display: none;
-  background: var(--bg-surface);
-  color: var(--text-secondary);
-  padding: 10px clamp(20px, 4vw, 48px);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  border-bottom: 1px solid var(--border-subtle);
-  margin-bottom: var(--space-6);
-}
-
-body.math-lab-active .math-lab-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.math-lab-banner a {
-  color: var(--text-primary);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
 }
 
 /* Educational Medical Disclaimer */

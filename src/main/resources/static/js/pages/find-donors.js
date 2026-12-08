@@ -88,9 +88,6 @@ window.FindDonorsPage = {
           </p>
         </div>
         <div style="display: flex; align-items: center; gap: 12px;">
-          <a href="#math-set-lab" class="math-bridge-link" onclick="AppState.setLayer('math')">
-            ${Icons.flask()} View Math
-          </a>
           <span class="badge" style="padding: 8px 14px; font-size: 0.85rem;">
             ${totalEligible} donor${totalEligible !== 1 ? 's' : ''} ready
           </span>

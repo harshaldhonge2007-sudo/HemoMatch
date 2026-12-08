@@ -44,11 +44,16 @@ window.API = {
     return this.request('/stats');
   },
 
+  toBloodGroupParam(bg) {
+    if (!bg) return '';
+    return String(bg).trim().toUpperCase().replace('+', '_PLUS').replace('-', '_MINUS');
+  },
+
   // Donors
   getDonors(params = {}) {
     const q = new URLSearchParams();
     if (params.query) q.append('query', params.query);
-    if (params.bloodGroup) q.append('bloodGroup', params.bloodGroup);
+    if (params.bloodGroup) q.append('bloodGroup', this.toBloodGroupParam(params.bloodGroup));
     if (params.city) q.append('city', params.city);
     if (params.available !== undefined && params.available !== '') q.append('available', params.available);
     const qs = q.toString() ? `?${q.toString()}` : '';
@@ -90,7 +95,7 @@ window.API = {
   getRecipients(params = {}) {
     const q = new URLSearchParams();
     if (params.query) q.append('query', params.query);
-    if (params.bloodGroup) q.append('bloodGroup', params.bloodGroup);
+    if (params.bloodGroup) q.append('bloodGroup', this.toBloodGroupParam(params.bloodGroup));
     if (params.city) q.append('city', params.city);
     if (params.urgency) q.append('urgency', params.urgency);
     const qs = q.toString() ? `?${q.toString()}` : '';

@@ -36,12 +36,6 @@ window.CommandPalette = {
         }
       }
 
-      if (e.key.toLowerCase() === 'm' && !this.isOpen() && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
-        e.preventDefault();
-        AppState.toggleLayer();
-        Toast.info(`Switched to ${AppState.layer === 'math' ? 'Math Lab (Academic Mode)' : 'HemoMatch (Healthcare Platform)'}`);
-      }
-
       if (e.key === 'Escape' && this.isOpen()) {
         this.close();
       }
@@ -71,6 +65,7 @@ window.CommandPalette = {
 
   open() {
     if (window.MotionRuntime) MotionRuntime.pauseScroll();
+    document.body.classList.add('has-overlay-open');
     this.backdrop.classList.add('active');
     this.paletteEl.classList.add('active');
     this.inputEl.value = '';
@@ -82,6 +77,7 @@ window.CommandPalette = {
   close() {
     if (this.backdrop) this.backdrop.classList.remove('active');
     if (this.paletteEl) this.paletteEl.classList.remove('active');
+    document.body.classList.remove('has-overlay-open');
     if (window.MotionRuntime) MotionRuntime.resumeScroll();
   },
 
@@ -101,7 +97,6 @@ window.CommandPalette = {
 
   search(query) {
     const q = query.trim().toLowerCase();
-    const isMath = AppState.layer === 'math';
 
     const defaultCommands = [
       { label: 'Go to Home Showcase', category: 'Navigation', icon: Icons.drop(), action: () => Router.navigate('home') },
@@ -113,15 +108,8 @@ window.CommandPalette = {
       { label: 'Manage Patients', category: 'Navigation', icon: Icons.heartPulse(), action: () => Router.navigate('patients') },
       { label: 'About HemoMatch', category: 'Navigation', icon: Icons.info(), action: () => Router.navigate('about') },
 
-      { label: 'Math Lab: Set Theory Lab', category: 'Academic', icon: Icons.flask(), action: () => { AppState.setLayer('math'); Router.navigate('math-set-lab'); } },
-      { label: 'Math Lab: Graph Theory Lab (BFS/DFS)', category: 'Academic', icon: Icons.network(), action: () => { AppState.setLayer('math'); Router.navigate('math-graph-lab'); } },
-      { label: 'Math Lab: Kuhn Matching Lab (Augmenting Paths)', category: 'Academic', icon: Icons.sparkles(), action: () => { AppState.setLayer('math'); Router.navigate('math-matching-lab'); } },
-      { label: 'Math Lab: Optimization (Hopcroft-Karp, Hungarian, Hall)', category: 'Academic', icon: Icons.sparkles(), action: () => { AppState.setLayer('math'); Router.navigate('math-optimization'); } },
-      { label: 'Math Lab: 8x8 Compatibility Matrix', category: 'Academic', icon: Icons.drop(), action: () => { AppState.setLayer('math'); Router.navigate('math-matrix'); } },
-
       { label: '+ Register New Donor', category: 'Action', icon: Icons.userPlus(), action: () => Drawer.open('add-donor') },
-      { label: '+ Request Blood (New Patient)', category: 'Action', icon: Icons.heartPulse(), action: () => Drawer.open('add-patient') },
-      { label: isMath ? 'Switch to User App (HemoMatch)' : 'Switch to Math Lab (Academic Mode) [M]', category: 'Settings', icon: Icons.flask(), action: () => AppState.toggleLayer() }
+      { label: '+ Request Blood (New Patient)', category: 'Action', icon: Icons.heartPulse(), action: () => Drawer.open('add-patient') }
     ];
 
     let items = defaultCommands.filter(c => c.label.toLowerCase().includes(q) || c.category.toLowerCase().includes(q));

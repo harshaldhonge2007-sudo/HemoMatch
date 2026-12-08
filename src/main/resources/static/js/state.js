@@ -1,11 +1,10 @@
 /**
  * Central State Management for HemoMatch
- * Persists layer settings and caches domain records.
+ * Caches domain records and notifies subscribers.
  */
 
 window.AppState = {
   theme: 'dark',
-  layer: localStorage.getItem('hemomatch_layer') || 'user', // 'user' (Layer A) or 'math' (Layer B)
   activeRoute: 'home',
 
   donors: [],
@@ -15,40 +14,7 @@ window.AppState = {
   listeners: [],
 
   init() {
-    this.applyTheme('dark');
-    this.applyLayer(this.layer);
-  },
-
-  setTheme() {
-    this.applyTheme('dark');
-  },
-
-  applyTheme() {
     document.documentElement.setAttribute('data-theme', 'dark');
-  },
-
-  toggleTheme() {
-    this.applyTheme('dark');
-  },
-
-  setLayer(newLayer) {
-    if (this.layer === newLayer) return;
-    this.layer = newLayer;
-    localStorage.setItem('hemomatch_layer', newLayer);
-    this.applyLayer(newLayer);
-    this.notify('layer', newLayer);
-  },
-
-  applyLayer(layer) {
-    if (layer === 'math') {
-      document.body.classList.add('math-lab-active');
-    } else {
-      document.body.classList.remove('math-lab-active');
-    }
-  },
-
-  toggleLayer() {
-    this.setLayer(this.layer === 'user' ? 'math' : 'user');
   },
 
   subscribe(callback) {

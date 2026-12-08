@@ -10,20 +10,9 @@ window.DemoGuide = {
   scenarios: [
     {
       id: 'A',
-      title: 'Scenario A: Textbook Set Intersection (D1–D5)',
-      description: 'Evaluates set intersection on the fixed universe D1–D5. Proves that O+ ∩ Available ∩ Pune = {D1, D4} with a per-donor truth table.',
-      route: 'math-set-lab',
-      layer: 'math',
-      run: () => {
-        if (window.SetLabPage) window.SetLabPage.setAcademicDemo();
-      }
-    },
-    {
-      id: 'B',
-      title: 'Scenario B: Universal Recipient (High Degree)',
+      title: 'Scenario 1: Universal Recipient (AB+)',
       description: 'Patient R101 (AB+ in Pune) can receive blood from any compatible group (O+, A+, B+, AB+). Shows multiple eligible donor options.',
       route: 'find-donors',
-      layer: 'user',
       run: () => {
         const select = document.getElementById('selectRecipientForMatch');
         if (select) {
@@ -33,11 +22,10 @@ window.DemoGuide = {
       }
     },
     {
-      id: 'C',
-      title: 'Scenario C: Empty Set & Edge Relaxation',
-      description: 'Patient R102 (B- in Nashik) has 0 eligible donors in Nashik under STRICT mode. Demonstrates empty state and 1-click "Broaden search" to find inter-city donors.',
+      id: 'B',
+      title: 'Scenario 2: Empty Local Pool & Edge Relaxation',
+      description: 'Patient R102 (B- in Nashik) has 0 eligible donors in Nashik under Same-City mode. Demonstrates empty state and 1-click "Broaden search" to find nearby donors.',
       route: 'find-donors',
-      layer: 'user',
       run: () => {
         const select = document.getElementById('selectRecipientForMatch');
         const mode = document.getElementById('selectLocationMode');
@@ -49,11 +37,10 @@ window.DemoGuide = {
       }
     },
     {
-      id: 'D',
-      title: 'Scenario D: Compatible but Unavailable Donor',
+      id: 'C',
+      title: 'Scenario 3: Compatible but Unavailable Donor',
       description: 'Donor D107 is A- and in Pune (matches Patient R103), but is flagged UNAVAILABLE. Demonstrates independent availability filtering.',
       route: 'find-donors',
-      layer: 'user',
       run: () => {
         const select = document.getElementById('selectRecipientForMatch');
         if (select) {
@@ -63,11 +50,10 @@ window.DemoGuide = {
       }
     },
     {
-      id: 'E',
-      title: 'Scenario E: Cross-Blood Group Compatibility',
+      id: 'D',
+      title: 'Scenario 4: Cross-Blood Group Compatibility',
       description: 'Patient R104 (A+ in Pune) is safely matched with O- or O+ donors, proving biological red blood cell compatibility rules.',
       route: 'find-donors',
-      layer: 'user',
       run: () => {
         const select = document.getElementById('selectRecipientForMatch');
         if (select) {
@@ -77,11 +63,10 @@ window.DemoGuide = {
       }
     },
     {
-      id: 'F',
-      title: 'Scenario F: Competing Patients & Augmenting Paths',
+      id: 'E',
+      title: 'Scenario 5: Competing Patients & Augmenting Paths',
       description: 'Two patients (R105 and R106) compete for B+ donors in Mumbai. Kuhn algorithm finds an augmenting path to reassign matches and maximize total patients helped.',
       route: 'smart-allocation',
-      layer: 'user',
       run: () => {
         if (window.SmartAllocationPage) window.SmartAllocationPage.runAllocation();
       }
@@ -111,9 +96,6 @@ window.DemoGuide = {
     document.getElementById('demoGuideStep').textContent = `Scenario ${this.currentScenario + 1} of ${this.scenarios.length}`;
 
     this.modalEl.style.display = 'flex';
-
-    // Switch to appropriate layer and route
-    AppState.setLayer(s.layer);
     Router.navigate(s.route);
 
     setTimeout(() => {

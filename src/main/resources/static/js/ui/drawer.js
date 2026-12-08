@@ -75,6 +75,7 @@ window.Drawer = {
     this.bindInlineValidation(bodyEl);
 
     if (window.MotionRuntime) MotionRuntime.pauseScroll();
+    document.body.classList.add('has-overlay-open');
     this.backdrop.classList.add('active');
     this.drawerEl.classList.add('active');
 
@@ -87,6 +88,7 @@ window.Drawer = {
   close() {
     if (this.backdrop) this.backdrop.classList.remove('active');
     if (this.drawerEl) this.drawerEl.classList.remove('active');
+    document.body.classList.remove('has-overlay-open');
     this.activeMode = null;
     if (window.MotionRuntime) MotionRuntime.resumeScroll();
   },
