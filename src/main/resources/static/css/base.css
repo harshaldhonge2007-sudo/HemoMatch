@@ -139,14 +139,14 @@ code {
 
 /* Functional routes get contained readable width below the fixed header */
 .app-main.is-functional-view {
-  max-width: 1360px;
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 104px clamp(20px, 4vw, 48px) 96px;
+  padding: 112px clamp(24px, 5vw, 56px) 112px;
 }
 
 @media (max-width: 768px) {
   .app-main.is-functional-view {
-    padding: 88px 18px 80px;
+    padding: 92px 20px 88px;
   }
 }
 
@@ -165,9 +165,9 @@ code {
   align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--space-4);
-  padding-bottom: var(--space-6);
-  margin-bottom: var(--space-8);
+  gap: var(--space-5);
+  padding-bottom: var(--space-8);
+  margin-bottom: var(--space-10);
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -182,7 +182,7 @@ code {
 }
 
 .view-header-title h1 {
-  font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+  font-size: clamp(1.9rem, 3.4vw, 2.85rem);
   font-weight: 300;
   letter-spacing: -0.03em;
   color: var(--text-primary);
@@ -194,9 +194,9 @@ code {
 
 .view-header-title p {
   margin-top: var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-  max-width: 62ch;
+  font-size: 0.95rem;
+  color: #D2D2D2;
+  max-width: 60ch;
 }
 
 .view-header-actions {
@@ -237,15 +237,15 @@ body.math-lab-active .math-lab-banner {
 /* Educational Medical Disclaimer */
 .medical-disclaimer-banner {
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  background: var(--bg-surface);
+  align-items: center;
+  gap: var(--space-4);
+  background: rgba(20, 20, 20, 0.85);
   border: 1px solid var(--border-subtle);
   border-left: 3px solid var(--cell-crimson);
   border-radius: var(--radius-sm);
-  padding: var(--space-4);
-  margin-bottom: var(--space-6);
-  font-size: var(--text-sm);
+  padding: 16px 20px;
+  margin-bottom: var(--space-8);
+  font-size: 0.92rem;
   color: var(--text-secondary);
   line-height: 1.55;
 }
@@ -266,19 +266,19 @@ body.math-lab-active .math-lab-banner {
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-6);
+  gap: clamp(24px, 3vw, 36px);
 }
 
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-6);
+  gap: clamp(24px, 3vw, 32px);
 }
 
 .grid-4 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 @media (max-width: 992px) {

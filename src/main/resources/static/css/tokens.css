@@ -15,8 +15,8 @@
 
   /* Text Hierarchy (WCAG AA compliant on #000000 and #1A1A1A) */
   --text-primary: #FFFFFF;
-  --text-secondary: #B8B8B8;   /* ~10.4:1 on #000, ~7.9:1 on #1A1A1A */
-  --text-muted: #9A9A9A;       /* ~7.4:1 on #000, ~5.8:1 on #1A1A1A */
+  --text-secondary: #D4D4D4;   /* High legibility on #000 and #1A1A1A */
+  --text-muted: #AEAEAE;       /* Crisp AA captions & table metadata */
   --text-inverse: #000000;
 
   /* Borders & Focus */

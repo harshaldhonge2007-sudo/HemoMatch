@@ -173,8 +173,8 @@ window.DashboardPage = {
 
     readoutEl.innerHTML = `
       <div class="rack-compat-header">
-        <span>DONOR <strong>${donorGroup}</strong> (${donorCount} UNIT${donorCount === 1 ? '' : 'S'}) &rarr; COMPATIBLE PATIENTS</span>
-        <span>${targets.length}/8 GROUPS</span>
+        <span><strong>${donorGroup}</strong> (${donorCount}) donates to</span>
+        <span class="tabular-nums">${targets.length} / 8</span>
       </div>
       <div class="rack-compat-targets" aria-label="${donorGroup} compatible patient blood groups">
         ${targetStamps}
@@ -202,17 +202,16 @@ window.DashboardPage = {
 
     listEl.innerHTML = urgentPatients.map((r, index) => {
       const staggerClass = `stagger-in stagger-${Math.min(index + 1, 6)}`;
-      const contactInfo = r.contact ? ` &middot; ${escapeHtml(r.contact)}` : '';
       return `
         <div class="triage-row ${staggerClass}">
           <span class="blood-badge blood-badge--lg" aria-label="Required blood group ${escapeHtml(r.requiredBloodGroup)}">${escapeHtml(r.requiredBloodGroup)}</span>
           <div class="triage-patient-meta">
             <div class="triage-patient-name">${escapeHtml(r.name)}</div>
-            <div class="triage-patient-sub">${escapeHtml(r.recipientId)} &middot; ${escapeHtml(r.city).toUpperCase()}${contactInfo}</div>
+            <div class="triage-patient-sub">${escapeHtml(r.recipientId)} &middot; ${escapeHtml(r.city)}</div>
           </div>
           <span class="urgency-badge ${r.urgency.toLowerCase()}">${escapeHtml(r.urgency)}</span>
           <button type="button" class="triage-action-btn" onclick="FindDonorsPage.selectAndSearch('${escapeHtml(r.recipientId)}')">
-            Find Donors &rarr;
+            Match &rarr;
           </button>
         </div>
       `;

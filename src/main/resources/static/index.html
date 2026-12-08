@@ -12,12 +12,12 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Montserrat:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Core Stylesheets -->
-  <link rel="stylesheet" href="css/tokens.css?v=7">
-  <link rel="stylesheet" href="css/base.css?v=7">
-  <link rel="stylesheet" href="css/components.css?v=7">
-  <link rel="stylesheet" href="css/motion.css?v=7">
-  <link rel="stylesheet" href="css/landing.css?v=7">
-  <link rel="stylesheet" href="css/pages.css?v=7">
+  <link rel="stylesheet" href="css/tokens.css?v=12">
+  <link rel="stylesheet" href="css/base.css?v=12">
+  <link rel="stylesheet" href="css/components.css?v=12">
+  <link rel="stylesheet" href="css/motion.css?v=12">
+  <link rel="stylesheet" href="css/landing.css?v=12">
+  <link rel="stylesheet" href="css/pages.css?v=14">
 
   <!-- Vendored vis-network for bipartite graph views -->
   <script src="js/vis-network.min.js"></script>
@@ -384,38 +384,33 @@
       <section id="viewDashboard" class="view-route">
         <div class="view-header">
           <div class="view-header-title">
-            <span class="view-header-eyebrow">Operations // Daily Inventory &amp; Triage Status</span>
             <h1>Blood Network <strong>Overview</strong></h1>
-            <p>Real-time blood supply readiness, hospital transfusion needs, and potential donor connections.</p>
+            <p>Live donor supply, urgent triage queue, and compatible matches.</p>
           </div>
           <div class="view-header-actions">
             <button class="btn btn-outline btn-sm" onclick="DashboardPage.load()">
               <span>Refresh</span>
             </button>
             <button class="btn btn-primary btn-sm" onclick="Router.navigate('find-donors')">
-              <span>Find Donors for Patient &rarr;</span>
+              <span>Find Donors &rarr;</span>
             </button>
           </div>
         </div>
 
         <div class="ledger-stat-strip" aria-label="Blood Network Summary Metrics">
           <div class="ledger-stat-cell">
-            <span class="ledger-stat-code">01 / Total Pool</span>
             <div class="ledger-stat-value tabular-nums" id="dashStatTotalDonors">--</div>
-            <span class="ledger-stat-caption">Donors Registered</span>
+            <span class="ledger-stat-caption">Registered Donors</span>
           </div>
           <div class="ledger-stat-cell">
-            <span class="ledger-stat-code">02 / Cleared Stock</span>
             <div class="ledger-stat-value tabular-nums" id="dashStatAvailableDonors">--</div>
             <span class="ledger-stat-caption">Ready to Donate</span>
           </div>
           <div class="ledger-stat-cell ledger-stat-cell--urgent">
-            <span class="ledger-stat-code">03 / Active Queue</span>
             <div class="ledger-stat-value tabular-nums" id="dashStatTotalPatients">--</div>
             <span class="ledger-stat-caption">Patients Waiting</span>
           </div>
           <div class="ledger-stat-cell">
-            <span class="ledger-stat-code">04 / Feasible Edges</span>
             <div class="ledger-stat-value tabular-nums" id="dashStatEligibleMatches">--</div>
             <span class="ledger-stat-caption">Possible Matches</span>
           </div>
@@ -424,10 +419,7 @@
         <div class="dashboard-editorial-grid">
           <div class="dashboard-col-wide">
             <div class="ledger-section-head">
-              <div>
-                <span class="ledger-section-kicker">Triage Queue // Sorted Critical First</span>
-                <h2 class="ledger-section-title">Patients Needing Urgent Transfusions</h2>
-              </div>
+              <h2 class="ledger-section-title">Urgent Triage Queue</h2>
               <a href="#patients" class="ledger-inline-link">All Patients &rarr;</a>
             </div>
             <div id="dashCriticalPatientsList" class="triage-board" aria-live="polite"></div>
@@ -436,11 +428,8 @@
           <div class="dashboard-col-narrow">
             <section class="specimen-rack-section" aria-label="Registered Donor Blood Supply Rack">
               <div class="ledger-section-head">
-                <div>
-                  <span class="ledger-section-kicker">Inventory // 8 ABO-Rh Groups</span>
-                  <h2 class="ledger-section-title">Donor Supply Rack</h2>
-                </div>
-                <span class="micro-label" style="color: var(--accent-urgent-text);">* Lowest Stock</span>
+                <h2 class="ledger-section-title">Supply by Blood Group</h2>
+                <span class="micro-label" style="color: var(--accent-urgent-text);">* Lowest</span>
               </div>
               <div id="dashSpecimenRack" class="specimen-rack-grid"></div>
               <div id="dashRackCompatibility" class="rack-compatibility-readout" aria-live="polite"></div>
@@ -448,33 +437,27 @@
 
             <section aria-label="Quick Platform Tools">
               <div class="ledger-section-head">
-                <div>
-                  <span class="ledger-section-kicker">Index // Operations &amp; Lab</span>
-                  <h2 class="ledger-section-title">Quick Tools</h2>
-                </div>
+                <h2 class="ledger-section-title">Quick Tools</h2>
               </div>
               <div class="quick-tools-index">
                 <button type="button" class="quick-index-row" onclick="Router.navigate('smart-allocation')">
-                  <span class="quick-index-num">01</span>
                   <span>
                     <span class="quick-index-title">Smart Allocation</span>
-                    <span class="quick-index-desc">Assign optimal donors simultaneously with zero conflict.</span>
+                    <span class="quick-index-desc">Conflict-free donor assignment</span>
                   </span>
                   <span class="quick-index-arrow" aria-hidden="true">&rarr;</span>
                 </button>
                 <button type="button" class="quick-index-row" onclick="Router.navigate('network-map')">
-                  <span class="quick-index-num">02</span>
                   <span>
                     <span class="quick-index-title">Network Map</span>
-                    <span class="quick-index-desc">Inspect donor-to-patient compatibility connections.</span>
+                    <span class="quick-index-desc">Visual compatibility graph</span>
                   </span>
                   <span class="quick-index-arrow" aria-hidden="true">&rarr;</span>
                 </button>
                 <button type="button" class="quick-index-row" onclick="AppState.setLayer('math'); Router.navigate('math-set-lab');">
-                  <span class="quick-index-num">03</span>
                   <span>
-                    <span class="quick-index-title">Academic Math Lab</span>
-                    <span class="quick-index-desc">Sets, bipartite graphs, and Kuhn augmenting path traces.</span>
+                    <span class="quick-index-title">Math Lab</span>
+                    <span class="quick-index-desc">Sets, graphs &amp; Kuhn traces</span>
                   </span>
                   <span class="quick-index-arrow" aria-hidden="true">&rarr;</span>
                 </button>
@@ -488,36 +471,33 @@
       <section id="viewFindDonors" class="view-route">
         <div class="view-header">
           <div class="view-header-title">
-            <span class="view-header-eyebrow">Compatibility Search</span>
-            <h1>Find Donors for <strong>Patient</strong></h1>
-            <p>Locate potential blood donors ranked by biological compatibility and geographic proximity.</p>
+            <h1>Find <strong>Donors</strong></h1>
+            <p>Compatible donors ranked by blood type and city proximity.</p>
           </div>
         </div>
 
         <div class="medical-disclaimer-banner">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M5 21h14a2 2 0 0 0 1.73-3L13.73 4a2 2 0 0 0-3.48 0L3.27 18A2 2 0 0 0 5 21Z"/></svg>
           <div>
-            <strong>Educational Model Only:</strong> A match does not confirm medical safety.
-            Real transfusions require blood typing, antibody screening, crossmatching and professional medical authorization.
-            Never imply a donor has agreed or been contacted. Potential donors shown are for demonstration.
+            <strong>Educational Model:</strong> Real transfusions require laboratory blood typing, crossmatching, and clinical authorization.
           </div>
         </div>
 
         <div class="card">
-          <div style="display: flex; gap: var(--space-4); align-items: flex-end; flex-wrap: wrap;">
+          <div style="display: flex; gap: var(--space-5); align-items: flex-end; flex-wrap: wrap;">
             <div style="flex: 2; min-width: 260px;">
-              <label for="selectRecipientForMatch" style="font-weight: 500; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 8px;">Select Waiting Patient</label>
+              <label for="selectRecipientForMatch" style="font-weight: 500; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 8px;">Waiting Patient</label>
               <select id="selectRecipientForMatch" class="form-control" onchange="FindDonorsPage.evaluate()"></select>
             </div>
             <div style="flex: 1; min-width: 220px;">
-              <label for="selectLocationMode" style="font-weight: 500; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 8px;">Location Radius</label>
+              <label for="selectLocationMode" style="font-weight: 500; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 8px;">Location</label>
               <select id="selectLocationMode" class="form-control" onchange="FindDonorsPage.evaluate()">
-                <option value="PREFERRED" selected>Nearby &amp; Same City (Rank same-city first)</option>
-                <option value="STRICT">Strictly Same City Only</option>
+                <option value="PREFERRED" selected>Nearby &amp; Same City</option>
+                <option value="STRICT">Same City Only</option>
               </select>
             </div>
-            <button class="btn btn-primary" onclick="FindDonorsPage.evaluate()" style="min-height: 48px;">
-              Find Potential Donors
+            <button class="btn btn-primary" onclick="FindDonorsPage.evaluate()" style="min-height: 50px;">
+              Find Donors
             </button>
           </div>
         </div>
@@ -529,14 +509,13 @@
       <section id="viewSmartAllocation" class="view-route">
         <div class="view-header">
           <div class="view-header-title">
-            <span class="view-header-eyebrow">Global Matching Engine</span>
             <h1>Smart <strong>Allocation</strong></h1>
-            <p>Assign the best donor to every patient simultaneously with zero double-booking.</p>
+            <p>Simultaneous conflict-free donor assignment.</p>
           </div>
           <div class="view-header-actions">
             <a href="#math-matching-lab" class="math-bridge-link" onclick="AppState.setLayer('math')">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/></svg>
-              <span>See the math behind this</span>
+              <span>View Math</span>
             </a>
           </div>
         </div>
@@ -544,44 +523,44 @@
         <div class="medical-disclaimer-banner">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M5 21h14a2 2 0 0 0 1.73-3L13.73 4a2 2 0 0 0-3.48 0L3.27 18A2 2 0 0 0 5 21Z"/></svg>
           <div>
-            <strong>Educational Model Only:</strong> A match does not confirm medical safety. Real transfusions require certified blood-bank crossmatching and clinical authorization.
+            <strong>Educational Model:</strong> Real transfusions require certified blood-bank crossmatching and clinical authorization.
           </div>
         </div>
 
-        <div class="card" style="margin-bottom: var(--space-6);">
+        <div class="card" style="margin-bottom: var(--space-8);">
           <div class="allocation-controls-bar">
-            <div style="display: flex; gap: var(--space-4); align-items: flex-end; flex-wrap: wrap;">
+            <div style="display: flex; gap: var(--space-5); align-items: flex-end; flex-wrap: wrap;">
               <div>
-                <label for="selectAllocLocationMode" style="font-size: 0.78rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 6px;">Location Mode</label>
+                <label for="selectAllocLocationMode" style="font-size: 0.82rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 8px;">Location</label>
                 <select id="selectAllocLocationMode" class="form-control" style="width: auto;">
-                  <option value="PREFERRED" selected>Flexible Transit (Prioritize same-city)</option>
-                  <option value="STRICT">Strict Same-City Only</option>
+                  <option value="PREFERRED" selected>Flexible Transit</option>
+                  <option value="STRICT">Same City Only</option>
                 </select>
               </div>
               <div>
-                <label for="selectAllocAlgorithm" style="font-size: 0.78rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 6px;">Algorithm</label>
+                <label for="selectAllocAlgorithm" style="font-size: 0.82rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 8px;">Algorithm</label>
                 <select id="selectAllocAlgorithm" class="form-control" style="width: auto;">
-                  <option value="KUHN" selected>Kuhn (Default Unweighted)</option>
+                  <option value="KUHN" selected>Kuhn (Unweighted)</option>
                   <option value="HOPCROFT_KARP">Hopcroft-Karp (O(E&middot;&radic;V))</option>
-                  <option value="HUNGARIAN">Weighted (Hungarian O(n&sup3;))</option>
+                  <option value="HUNGARIAN">Hungarian (Weighted)</option>
                 </select>
               </div>
               <div>
-                <label for="inputAllocMaxKm" style="font-size: 0.78rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 6px;">Max Distance (km)</label>
-                <input type="number" id="inputAllocMaxKm" class="form-control" value="250" min="0" max="2000" step="10" style="width: 120px;">
+                <label for="inputAllocMaxKm" style="font-size: 0.82rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 8px;">Max km</label>
+                <input type="number" id="inputAllocMaxKm" class="form-control" value="250" min="0" max="2000" step="10" style="width: 110px;">
               </div>
-              <div style="display: flex; align-items: center; gap: 10px; padding-bottom: 12px;">
+              <div style="display: flex; align-items: center; gap: 10px; padding-bottom: 14px;">
                 <label class="switch-toggle">
                   <input type="checkbox" id="chkAllocPrioritizeUrgency" checked>
                   <span class="switch-slider"></span>
                 </label>
-                <span style="font-size: 0.88rem; font-weight: 500;">Prioritize Emergency Patients</span>
+                <span style="font-size: 0.92rem; font-weight: 500;">Prioritize Urgent</span>
               </div>
             </div>
 
             <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-              <button id="btnCompareAllocations" class="btn btn-outline btn-sm" type="button">Compare Unweighted vs. Weighted</button>
-              <button id="btnReplayAllocation" class="btn btn-outline btn-sm">Replay Animation</button>
+              <button id="btnCompareAllocations" class="btn btn-outline btn-sm" type="button">Compare</button>
+              <button id="btnReplayAllocation" class="btn btn-outline btn-sm">Replay</button>
               <button id="btnSkipAllocation" class="btn btn-outline btn-sm">Skip</button>
               <button id="btnRunSmartAllocation" class="btn btn-primary">Run Allocation</button>
             </div>
@@ -589,57 +568,54 @@
 
           <details id="allocPrioritiesPanel" class="ledger-accordion">
             <summary>
-              <span>Priorities // Weighted Objective W(d,r) = &alpha;&middot;U(r) + &beta;&middot;S(d) + &gamma;&middot;P(d,r)</span>
-              <span style="color: var(--text-muted);">Click to adjust sliders</span>
+              <span>Priority Weights: &alpha;&middot;Urgency + &beta;&middot;Scarcity + &gamma;&middot;Proximity</span>
+              <span style="color: var(--text-muted);">Adjust</span>
             </summary>
             <div class="ledger-accordion-body">
               <div class="priority-sliders-grid">
                 <div class="priority-slider-item">
                   <div class="priority-slider-head">
-                    <label for="sliderAllocUrgency">URGENCY WEIGHT (&alpha;)</label>
+                    <label for="sliderAllocUrgency">URGENCY (&alpha;)</label>
                     <strong id="valAllocUrgency" class="tabular-nums">1.0</strong>
                   </div>
                   <input type="range" id="sliderAllocUrgency" min="0" max="3" step="0.1" value="1.0" style="width: 100%;">
-                  <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 4px;">Prioritizes CRITICAL (100) &gt; HIGH (60) &gt; MEDIUM (30) &gt; LOW (10)</div>
+                  <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px;">CRITICAL (100) &gt; HIGH (60) &gt; MEDIUM (30)</div>
                 </div>
                 <div class="priority-slider-item">
                   <div class="priority-slider-head">
-                    <label for="sliderAllocScarcity">DONOR SCARCITY (&beta;)</label>
+                    <label for="sliderAllocScarcity">SCARCITY (&beta;)</label>
                     <strong id="valAllocScarcity" class="tabular-nums">30</strong>
                   </div>
                   <input type="range" id="sliderAllocScarcity" min="0" max="100" step="5" value="30" style="width: 100%;">
-                  <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 4px;">Preserves universal O- (S=0) over narrow AB+ (S=1)</div>
+                  <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px;">Preserves universal O- supply</div>
                 </div>
                 <div class="priority-slider-item">
                   <div class="priority-slider-head">
-                    <label for="sliderAllocProximity">PROXIMITY DECAY (&gamma;)</label>
+                    <label for="sliderAllocProximity">PROXIMITY (&gamma;)</label>
                     <strong id="valAllocProximity" class="tabular-nums">40</strong>
                   </div>
                   <input type="range" id="sliderAllocProximity" min="0" max="100" step="5" value="40" style="width: 100%;">
-                  <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 4px;">Distance decay exp(-km / &tau;) with &tau; = 150 km</div>
+                  <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px;">Favors shorter road distance</div>
                 </div>
               </div>
-              <div style="margin-top: var(--space-3); display: flex; justify-content: flex-end;">
+              <div style="margin-top: var(--space-4); display: flex; justify-content: flex-end;">
                 <button id="btnApplyWeightedPriorities" type="button" class="btn btn-primary btn-sm">
-                  Apply Weighted Hungarian Allocation
+                  Apply Weighted Allocation
                 </button>
               </div>
             </div>
           </details>
         </div>
 
-        <div id="allocComparePanel" class="card" style="display: none; margin-bottom: var(--space-6);">
+        <div id="allocComparePanel" class="card" style="display: none; margin-bottom: var(--space-8);">
           <div class="card-header">
-            <div>
-              <span class="ledger-section-kicker">Comparison // Unweighted Kuhn vs. Weighted Hungarian</span>
-              <h3 style="margin-top: 2px;">Allocation Comparison (Same Maximum Cardinality, Weight-Optimized)</h3>
-            </div>
-            <button type="button" class="btn btn-outline btn-sm" id="btnCloseComparePanel">Close Compare</button>
+            <h3>Unweighted vs. Weighted Comparison</h3>
+            <button type="button" class="btn btn-outline btn-sm" id="btnCloseComparePanel">Close</button>
           </div>
           <div id="allocCompareContent"></div>
         </div>
 
-        <div class="grid-3" style="margin-bottom: var(--space-6);">
+        <div class="grid-3" style="margin-bottom: var(--space-8);">
           <div class="stat-card">
             <div class="stat-icon-wrapper">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
@@ -672,14 +648,14 @@
         <div class="allocation-stage-container" id="smartAllocStage">
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
             <div>
-              <h3 style="font-size: 1.15rem;">Live Allocation Animation</h3>
-              <p style="font-size: 0.85rem; color: var(--text-muted);">
-                Donors on left &bull; Patients on right &bull; White pathways show confirmed assignments
+              <h3 style="font-size: 1.25rem;">Live Allocation Flow</h3>
+              <p style="font-size: 0.9rem; color: var(--text-secondary);">
+                Donors (left) &rarr; Patients (right)
               </p>
             </div>
             <div class="reroute-alert" id="rerouteAlertBox">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg>
-              <span>Re-arranging earlier matches to help one more patient...</span>
+              <span>Re-routing augmenting path...</span>
             </div>
           </div>
 
@@ -688,10 +664,10 @@
           </div>
         </div>
 
-        <div class="card" style="margin-bottom: var(--space-6);">
+        <div class="card" style="margin-bottom: var(--space-8);">
           <div class="card-header">
-            <h3>Assigned Donor-Patient Pairs</h3>
-            <span class="badge">Optimal Allocation</span>
+            <h3>Assigned Pairs</h3>
+            <span class="badge">Optimal</span>
           </div>
           <div class="table-container">
             <table class="data-table">
@@ -703,7 +679,7 @@
                   <th>Assigned Donor</th>
                   <th>Donor Blood</th>
                   <th>Proximity</th>
-                  <th>Weight (W)</th>
+                  <th>Weight</th>
                 </tr>
               </thead>
               <tbody id="tbodyMatchedAllocations"></tbody>
@@ -713,7 +689,7 @@
 
         <div class="card">
           <div class="card-header">
-            <h3>Patients Awaiting Compatible Donors</h3>
+            <h3>Unmatched Waiting Patients</h3>
           </div>
           <div id="allocUnmatchedPatientsList"></div>
         </div>
@@ -723,29 +699,28 @@
       <section id="viewNetworkMap" class="view-route">
         <div class="view-header">
           <div class="view-header-title">
-            <span class="view-header-eyebrow">Bipartite Topology</span>
-            <h1>Network Connection <strong>Map</strong></h1>
-            <p>Visual map of all registered donors (left) and hospital patients (right). Lines indicate potential assistance.</p>
+            <h1>Network <strong>Map</strong></h1>
+            <p>Bipartite compatibility links between donors and waiting patients.</p>
           </div>
           <div class="view-header-actions">
             <a href="#math-graph-lab" class="math-bridge-link" onclick="AppState.setLayer('math')">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/></svg>
-              <span>See the graph math</span>
+              <span>View Graph Math</span>
             </a>
           </div>
         </div>
 
         <div class="card">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4); flex-wrap: wrap; gap: 12px;">
-            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-5); flex-wrap: wrap; gap: 16px;">
+            <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
               <select id="selectNetworkMapMode" class="form-control" style="width: auto;">
-                <option value="PREFERRED">Show All Potential Inter-City Connections</option>
-                <option value="STRICT">Strict Same-City Only</option>
+                <option value="PREFERRED">All Inter-City Connections</option>
+                <option value="STRICT">Same-City Only</option>
               </select>
-              <span id="networkMapSummary" style="font-size: 0.88rem; color: var(--text-muted);"></span>
+              <span id="networkMapSummary" style="font-size: 0.92rem; color: var(--text-secondary);"></span>
             </div>
-            <div style="font-size: 0.85rem; color: var(--text-secondary);">
-              <strong style="color: var(--accent-urgent-text);">Donors (Left)</strong> &bull; <strong>Patients (Right)</strong> &bull; Click any node to focus
+            <div style="font-size: 0.9rem; color: var(--text-secondary);">
+              <strong style="color: var(--accent-urgent-text);">Donors (Left)</strong> &bull; <strong>Patients (Right)</strong>
             </div>
           </div>
           <div id="networkMapCanvas"></div>
@@ -756,9 +731,8 @@
       <section id="viewDonors" class="view-route">
         <div class="view-header">
           <div class="view-header-title">
-            <span class="view-header-eyebrow">Donor Registry</span>
             <h1>Donors <strong>Directory</strong></h1>
-            <p>Manage registered blood donors, search by city or blood type, and toggle readiness status.</p>
+            <p>Registered blood donors, cities, and availability status.</p>
           </div>
           <div class="view-header-actions">
             <button class="btn btn-primary btn-sm" id="btnAddNewDonor">+ Register Donor</button>
@@ -766,8 +740,8 @@
         </div>
 
         <div class="card">
-          <div style="display: flex; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-5);">
-            <input type="text" id="filterDonorSearch" class="form-control" placeholder="Search donors by ID or name..." style="flex: 2; min-width: 200px;">
+          <div style="display: flex; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-6);">
+            <input type="text" id="filterDonorSearch" class="form-control" placeholder="Search by ID or name..." style="flex: 2; min-width: 200px;">
             <select id="filterDonorBlood" class="form-control" style="flex: 1; min-width: 140px;">
               <option value="">All Blood Types</option>
               <option value="O+">O+</option>
@@ -786,8 +760,8 @@
               <option value="Nashik">Nashik</option>
             </select>
             <select id="filterDonorStatus" class="form-control" style="flex: 1; min-width: 140px;">
-              <option value="">All Readiness</option>
-              <option value="true">Ready to donate</option>
+              <option value="">All Status</option>
+              <option value="true">Ready</option>
               <option value="false">Unavailable</option>
             </select>
           </div>
@@ -799,7 +773,7 @@
                   <th>Donor</th>
                   <th>Blood Group</th>
                   <th>City</th>
-                  <th>Readiness Status</th>
+                  <th>Status</th>
                   <th>Contact</th>
                   <th>Last Donated</th>
                   <th>Actions</th>
@@ -815,9 +789,8 @@
       <section id="viewPatients" class="view-route">
         <div class="view-header">
           <div class="view-header-title">
-            <span class="view-header-eyebrow">Hospital Queue</span>
             <h1>Patients <strong>Directory</strong></h1>
-            <p>Hospital patients awaiting blood transfusions, categorized by clinical urgency and blood type.</p>
+            <p>Waiting patients categorized by blood type and urgency.</p>
           </div>
           <div class="view-header-actions">
             <button class="btn btn-primary btn-sm" id="btnAddNewPatient">+ Request Blood</button>
@@ -825,8 +798,8 @@
         </div>
 
         <div class="card">
-          <div style="display: flex; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-5);">
-            <input type="text" id="filterPatientSearch" class="form-control" placeholder="Search patients by ID or name..." style="flex: 2; min-width: 200px;">
+          <div style="display: flex; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-6);">
+            <input type="text" id="filterPatientSearch" class="form-control" placeholder="Search by ID or name..." style="flex: 2; min-width: 200px;">
             <select id="filterPatientBlood" class="form-control" style="flex: 1; min-width: 140px;">
               <option value="">All Blood Types</option>
               <option value="O+">O+</option>
@@ -869,9 +842,8 @@
       <section id="viewAbout" class="view-route">
         <div class="view-header">
           <div class="view-header-title">
-            <span class="view-header-eyebrow">Architecture &amp; Foundations</span>
             <h1>About <strong>HemoMatch</strong></h1>
-            <p>Applied Discrete Mathematics demonstration project bridging Set Theory, Graph Theory, and clinical triage.</p>
+            <p>Applied Discrete Mathematics model for blood allocation.</p>
           </div>
           <div class="view-header-actions">
             <button class="btn btn-accent btn-sm" onclick="AppState.setLayer('math'); Router.navigate('math-matrix');">
@@ -883,28 +855,28 @@
         <div class="medical-disclaimer-banner">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M5 21h14a2 2 0 0 0 1.73-3L13.73 4a2 2 0 0 0-3.48 0L3.27 18A2 2 0 0 0 5 21Z"/></svg>
           <div>
-            <strong>Educational Model Only:</strong> A match does not confirm medical safety. Real transfusions require blood typing, antibody screening, crossmatching and professional medical authorization.
+            <strong>Educational Model:</strong> Real transfusions require certified laboratory crossmatching and clinical authorization.
           </div>
         </div>
 
         <div class="grid-2">
           <div class="card">
             <div class="card-header"><h3>Core Purpose</h3></div>
-            <p style="margin-bottom: var(--space-3); line-height: 1.65;">
-              HemoMatch demonstrates how the practical challenges of blood donation matching can be solved mathematically with <strong>provable optimality</strong> using Set Theory and Bipartite Graph Theory.
+            <p style="font-size: 0.95rem; margin-bottom: var(--space-4); line-height: 1.7;">
+              HemoMatch models blood donation matching with <strong>provable optimality</strong> using Set Theory and Bipartite Graph Theory.
             </p>
-            <p style="line-height: 1.65;">
-              Instead of unverified heuristics or black-box models, the platform models donors and patients as sets and evaluates maximum bipartite matching using Kuhn's, Hopcroft-Karp, and Hungarian algorithms.
+            <p style="font-size: 0.95rem; line-height: 1.7;">
+              Donors and patients form disjoint vertex partitions evaluated with Kuhn's, Hopcroft-Karp, and Hungarian matching algorithms.
             </p>
           </div>
 
           <div class="card">
-            <div class="card-header"><h3>Two-Layer Product Design</h3></div>
-            <p style="margin-bottom: var(--space-3); line-height: 1.65;">
-              <strong>Operations Layer (HemoMatch):</strong> Minimal healthcare workflow designed for coordinators to manage donors, triage urgent requests, and compute conflict-free allocations.
+            <div class="card-header"><h3>Two-Layer Architecture</h3></div>
+            <p style="font-size: 0.95rem; margin-bottom: var(--space-4); line-height: 1.7;">
+              <strong>Operations:</strong> Clean workflow for managing donors, triaging urgent requests, and running allocations.
             </p>
-            <p style="line-height: 1.65;">
-              <strong>Math Lab Layer:</strong> An interactive academic workbench accessible via the top bar or shortcut <code>M</code>, revealing Venn diagrams, BFS/DFS traversals, and Kuhn augmenting path traces.
+            <p style="font-size: 0.95rem; line-height: 1.7;">
+              <strong>Math Lab (<code>M</code>):</strong> Interactive workbench for Venn sets, BFS/DFS traversals, and augmenting path traces.
             </p>
           </div>
         </div>
@@ -918,54 +890,53 @@
       <section id="viewMathSetLab" class="view-route">
         <div class="view-header">
           <div class="view-header-title">
-            <span class="view-header-eyebrow">Discrete Mathematics // Module 01</span>
-            <h1>Set Theory <strong>Laboratory</strong></h1>
-            <p>Evaluate mathematical set operations (A &cap; B &cap; C, A &cup; B &cup; C, (A &cap; B) \ C) using immutable Java <code>HashSet</code> structures.</p>
+            <h1>Set Theory <strong>Lab</strong></h1>
+            <p>Evaluate A &cap; B &cap; C, A &cup; B &cup; C, and (A &cap; B) \ C over donor subsets.</p>
           </div>
           <div class="view-header-actions">
-            <button id="btnMathScopeDemo" class="btn btn-accent btn-sm">Academic Demo (D1&ndash;D5)</button>
+            <button id="btnMathScopeDemo" class="btn btn-accent btn-sm">Demo (D1&ndash;D5)</button>
             <button id="btnMathScopeLive" class="btn btn-outline btn-sm">Live Database</button>
           </div>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <h3>Set Predicates &amp; Boolean Operators</h3>
+            <h3>Set Predicates</h3>
           </div>
-          <div class="grid-4" style="margin-bottom: var(--space-4);">
+          <div class="grid-4" style="margin-bottom: var(--space-5);">
             <div>
-              <label for="mathSetOpSelect" style="font-size: 0.78rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 6px;">Operation</label>
+              <label for="mathSetOpSelect" style="font-size: 0.82rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 8px;">Operation</label>
               <select id="mathSetOpSelect" class="form-control">
-                <option value="INTERSECTION" selected>Intersection (A &cap; B &cap; C) - Logical AND</option>
-                <option value="UNION">Union (A &cup; B &cup; C) - Logical OR</option>
-                <option value="DIFFERENCE">Difference ((A &cap; B) \ C) - Relative Complement</option>
+                <option value="INTERSECTION" selected>Intersection (A &cap; B &cap; C)</option>
+                <option value="UNION">Union (A &cup; B &cup; C)</option>
+                <option value="DIFFERENCE">Difference ((A &cap; B) \ C)</option>
               </select>
             </div>
             <div>
-              <label for="mathSetBloodSelect" style="font-size: 0.78rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 6px;">Blood Group Subset (A)</label>
+              <label for="mathSetBloodSelect" style="font-size: 0.82rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 8px;">Blood Group (A)</label>
               <select id="mathSetBloodSelect" class="form-control">
                 <option value="O+" selected>O+ Only</option>
                 <option value="O-">O- Only</option>
                 <option value="A+">A+ Only</option>
                 <option value="B+">B+ Only</option>
                 <option value="AB+">AB+ Only</option>
-                <option value="">All Blood Groups</option>
+                <option value="">All Groups</option>
               </select>
             </div>
             <div>
-              <label for="mathSetAvailSelect" style="font-size: 0.78rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 6px;">Availability Subset (B)</label>
+              <label for="mathSetAvailSelect" style="font-size: 0.82rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 8px;">Availability (B)</label>
               <select id="mathSetAvailSelect" class="form-control">
-                <option value="true" selected>Available Donors Only</option>
-                <option value="false">Unavailable Donors Only</option>
-                <option value="">All Availability</option>
+                <option value="true" selected>Available Only</option>
+                <option value="false">Unavailable Only</option>
+                <option value="">All</option>
               </select>
             </div>
             <div>
-              <label for="mathSetCityInput" style="font-size: 0.78rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 6px;">City Subset (C)</label>
+              <label for="mathSetCityInput" style="font-size: 0.82rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 8px;">City (C)</label>
               <input type="text" id="mathSetCityInput" class="form-control" value="Pune" placeholder="City name">
             </div>
           </div>
-          <button id="btnRunMathSetOp" class="btn btn-primary">Evaluate HashSet Operation</button>
+          <button id="btnRunMathSetOp" class="btn btn-primary">Evaluate Set Operation</button>
         </div>
 
         <div id="mathSetResultsContainer"></div>
@@ -975,58 +946,54 @@
       <section id="viewMathGraphLab" class="view-route">
         <div class="view-header">
           <div class="view-header-title">
-            <span class="view-header-eyebrow">Discrete Mathematics // Module 02</span>
-            <h1>Graph Theory <strong>Laboratory</strong></h1>
-            <p>Bipartite Graph G = (V, E) modeling where V = D &cup; R (D &cap; R = &empty;), Adjacency structures, and BFS/DFS level traversal.</p>
+            <h1>Graph Theory <strong>Lab</strong></h1>
+            <p>Bipartite graph G = (V, E), adjacency structures, and BFS/DFS traversals.</p>
           </div>
           <div class="view-header-actions">
             <select id="selectMathGraphMode" class="form-control" style="width: auto;">
-              <option value="PREFERRED">PREFERRED Mode Graph</option>
-              <option value="STRICT">STRICT Mode Graph</option>
+              <option value="PREFERRED">PREFERRED Graph</option>
+              <option value="STRICT">STRICT Graph</option>
             </select>
           </div>
         </div>
 
         <div class="grid-2" style="align-items: start;">
-          <div>
-            <div class="card" style="padding: var(--space-4); margin-bottom: var(--space-6);">
-              <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 10px;">
-                <strong style="color: var(--accent-urgent-text);">Partition D (Donors)</strong> &bull; <strong>Partition R (Recipients)</strong> &bull; E &sube; D &times; R
+          <div style="display: flex; flex-direction: column; gap: var(--space-8);">
+            <div class="card">
+              <div style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 14px;">
+                <strong style="color: var(--accent-urgent-text);">Donors (D)</strong> &bull; <strong>Recipients (R)</strong> &bull; E &sube; D &times; R
               </div>
               <div id="mathGraphNetworkCanvas"></div>
             </div>
 
             <div class="card">
               <div class="card-header">
-                <h3>Adjacency Structures</h3>
+                <h3>Adjacency</h3>
                 <div style="display: flex; gap: 8px;">
-                  <button id="btnTabAdjList" class="btn btn-secondary btn-sm">Adjacency List O(V+E)</button>
-                  <button id="btnTabAdjMatrix" class="btn btn-outline btn-sm">Adjacency Matrix O(V&sup2;)</button>
+                  <button id="btnTabAdjList" class="btn btn-secondary btn-sm">List O(V+E)</button>
+                  <button id="btnTabAdjMatrix" class="btn btn-outline btn-sm">Matrix O(V&sup2;)</button>
                 </div>
               </div>
-              <div id="mathAdjListContainer" style="max-height: 240px; overflow-y: auto;"></div>
-              <div id="mathAdjMatrixContainer" style="display: none; max-height: 240px; overflow: auto;"></div>
+              <div id="mathAdjListContainer" style="max-height: 260px; overflow-y: auto;"></div>
+              <div id="mathAdjMatrixContainer" style="display: none; max-height: 260px; overflow: auto;"></div>
             </div>
           </div>
 
           <div>
             <div class="card">
               <div class="card-header">
-                <h3>Graph Traversal Subroutines</h3>
+                <h3>BFS / DFS Traversal</h3>
               </div>
-              <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: var(--space-4);">
-                Explore reachability and bipartite level rings from any chosen starting vertex.
-              </p>
 
               <div class="form-group">
                 <label for="selectTraversalStart">Start Vertex (v &isin; V)</label>
                 <select id="selectTraversalStart" class="form-control"></select>
               </div>
               <div class="form-group">
-                <label for="selectTraversalType">Traversal Algorithm</label>
+                <label for="selectTraversalType">Algorithm</label>
                 <select id="selectTraversalType" class="form-control">
-                  <option value="BFS" selected>Breadth-First Search (BFS) - Level Rings</option>
-                  <option value="DFS">Depth-First Search (DFS) - Deep Path Branch</option>
+                  <option value="BFS" selected>Breadth-First Search (BFS)</option>
+                  <option value="DFS">Depth-First Search (DFS)</option>
                 </select>
               </div>
 
@@ -1034,22 +1001,22 @@
                 Compute Traversal
               </button>
 
-              <div id="traversalPlayerControls" style="display: none; flex-direction: column; gap: 10px; margin-top: var(--space-4); background: #111111; border: 1px solid var(--border-subtle); padding: var(--space-4); border-radius: var(--radius-sm);">
+              <div id="traversalPlayerControls" style="display: none; flex-direction: column; gap: 12px; margin-top: var(--space-5); background: #111111; border: 1px solid var(--border-subtle); padding: var(--space-5); border-radius: var(--radius-sm);">
                 <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
                   <div style="display: flex; gap: 8px;">
                     <button id="btnPlayerPlay" class="btn btn-secondary btn-sm">Play</button>
                     <button id="btnPlayerStep" class="btn btn-outline btn-sm">Step &rarr;</button>
                     <button id="btnPlayerReset" class="btn btn-outline btn-sm">Reset</button>
                   </div>
-                  <div style="display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-muted);">
+                  <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-secondary);">
                     <span>Speed:</span>
                     <input type="range" id="sliderPlayerSpeed" min="200" max="1200" value="600" style="width: 80px;">
                   </div>
                 </div>
 
-                <div id="traversalStepChips" style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;"></div>
+                <div id="traversalStepChips" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;"></div>
                 <div id="mathTraversalLevels"></div>
-                <div id="mathTraversalExplanation" style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 6px; line-height: 1.45;"></div>
+                <div id="mathTraversalExplanation" style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 6px; line-height: 1.55;"></div>
               </div>
             </div>
           </div>
@@ -1060,12 +1027,11 @@
       <section id="viewMathMatchingLab" class="view-route">
         <div class="view-header">
           <div class="view-header-title">
-            <span class="view-header-eyebrow">Discrete Mathematics // Module 03</span>
-            <h1>Matching &amp; Optimization <strong>Workbench</strong></h1>
-            <p>Kuhn's O(V&middot;E), Hopcroft-Karp O(E&radic;V), Hungarian O(n&sup3;) weighted assignment, and Hall/K&ouml;nig diagnostics.</p>
+            <h1>Matching &amp; <strong>Optimization</strong></h1>
+            <p>Kuhn, Hopcroft-Karp, Hungarian weighted assignment, and Hall/K&ouml;nig diagnostics.</p>
           </div>
           <div class="view-header-actions">
-            <span class="badge" id="mathMatchingSizeBadge" style="font-family: var(--font-mono); font-size: 0.85rem; padding: 6px 14px;">
+            <span class="badge" id="mathMatchingSizeBadge" style="font-family: var(--font-mono); font-size: 0.88rem; padding: 8px 16px;">
               Evaluating...
             </span>
           </div>
@@ -1073,30 +1039,30 @@
 
         <div class="ledger-subtabs" role="tablist" aria-label="Matching Lab Tabs">
           <button type="button" id="btnSubtabKuhn" class="ledger-subtab-btn active" role="tab" aria-selected="true">
-            01 // Kuhn Augmenting Path Console
+            Kuhn Augmenting Paths
           </button>
           <button type="button" id="btnSubtabOptimization" class="ledger-subtab-btn" role="tab" aria-selected="false">
-            02 // Optimization (Hopcroft-Karp &middot; Benchmark &middot; Hungarian &middot; Hall)
+            Hopcroft-Karp &middot; Benchmark &middot; Hungarian &middot; Hall
           </button>
         </div>
 
         <div id="panelMathKuhnTab">
-          <div class="card" style="margin-bottom: var(--space-6);">
-            <div style="display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap; justify-content: space-between;">
-              <div style="display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap;">
+          <div class="card" style="margin-bottom: var(--space-8);">
+            <div style="display: flex; gap: var(--space-5); align-items: center; flex-wrap: wrap; justify-content: space-between;">
+              <div style="display: flex; gap: var(--space-5); align-items: center; flex-wrap: wrap;">
                 <div>
-                  <label for="selectMathMatchingMode" style="font-size: 0.78rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 6px;">Location Mode</label>
+                  <label for="selectMathMatchingMode" style="font-size: 0.82rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 8px;">Location</label>
                   <select id="selectMathMatchingMode" class="form-control" style="width: auto;">
-                    <option value="PREFERRED" selected>PREFERRED (Rank same-city first)</option>
-                    <option value="STRICT">STRICT (Same city strictly required)</option>
+                    <option value="PREFERRED" selected>PREFERRED</option>
+                    <option value="STRICT">STRICT</option>
                   </select>
                 </div>
-                <div style="display: flex; align-items: center; gap: 10px; margin-top: 20px;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-top: 22px;">
                   <label class="switch-toggle">
                     <input type="checkbox" id="chkMathUrgencyOrdering" checked>
                     <span class="switch-slider"></span>
                   </label>
-                  <span style="font-size: 0.88rem; font-weight: 500;">Urgency Pre-Sorting Heuristic</span>
+                  <span style="font-size: 0.92rem; font-weight: 500;">Prioritize Urgent</span>
                 </div>
               </div>
 
@@ -1109,50 +1075,47 @@
           <div class="grid-2">
             <div class="card">
               <div class="card-header">
-                <h3>Kuhn Augmenting Path Execution Trace</h3>
-                <span class="badge">Terminal Log</span>
+                <h3>Execution Trace</h3>
+                <span class="badge">Log</span>
               </div>
-              <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: var(--space-3);">
-                Live log showing alternating augmenting path discovery and reassignment:
-              </p>
               <div class="math-terminal-box" id="kuhnTerminalConsole"></div>
             </div>
 
-            <div>
-              <div class="card" style="margin-bottom: var(--space-6);">
+            <div style="display: flex; flex-direction: column; gap: var(--space-8);">
+              <div class="card">
                 <div class="card-header">
-                  <h3>Theoretical Foundations: Berge's Lemma</h3>
+                  <h3>Berge's Lemma</h3>
                 </div>
-                <p style="font-size: 0.9rem; line-height: 1.6; margin-bottom: var(--space-3);">
-                  <strong>Theorem:</strong> A matching M &sube; E in bipartite graph G is a maximum matching if and only if there is <strong>no augmenting path</strong> in G relative to M.
+                <p style="font-size: 0.95rem; line-height: 1.7; margin-bottom: var(--space-3);">
+                  A matching M &sube; E is maximum iff there is <strong>no augmenting path</strong> in G relative to M.
                 </p>
-                <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.55;">
-                  An augmenting path starts and ends at free (unmatched) vertices. Inverting edge states along an augmenting path increases matching cardinality |M| by exactly 1.
+                <p style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.65;">
+                  Inverting edge states along an augmenting path increases |M| by 1.
                 </p>
               </div>
 
               <div class="card">
                 <div class="card-header">
-                  <h3>Time &amp; Space Complexity Analysis</h3>
+                  <h3>Complexity Analysis</h3>
                 </div>
-                <pre id="mathComplexityBox" style="font-family: var(--font-mono); font-size: 0.84rem; white-space: pre-wrap; color: var(--text-primary); line-height: 1.6;"></pre>
+                <pre id="mathComplexityBox" style="font-family: var(--font-mono); font-size: 0.88rem; white-space: pre-wrap; color: var(--text-primary); line-height: 1.65;"></pre>
               </div>
             </div>
           </div>
 
-          <div class="card" style="margin-top: var(--space-6);">
+          <div class="card" style="margin-top: var(--space-8);">
             <div class="card-header">
-              <h3>Computed Maximum Matching Pairs</h3>
+              <h3>Matched Pairs</h3>
             </div>
             <div class="table-container">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Recipient Vertex (R)</th>
+                    <th>Recipient (R)</th>
                     <th>Blood</th>
-                    <th>Matched Donor Vertex (D)</th>
+                    <th>Matched Donor (D)</th>
                     <th>Blood</th>
-                    <th>Proximity Mode</th>
+                    <th>Mode</th>
                   </tr>
                 </thead>
                 <tbody id="tbodyMathMatchingPairs"></tbody>
@@ -1162,58 +1125,58 @@
         </div>
 
         <div id="panelMathOptimizationTab" style="display: none;">
-          <div class="card" style="margin-bottom: var(--space-6);">
-            <div style="display: flex; gap: var(--space-4); align-items: flex-end; flex-wrap: wrap; justify-content: space-between;">
-              <div style="display: flex; gap: var(--space-3); align-items: flex-end; flex-wrap: wrap;">
+          <div class="card" style="margin-bottom: var(--space-8);">
+            <div style="display: flex; gap: var(--space-5); align-items: flex-end; flex-wrap: wrap; justify-content: space-between;">
+              <div style="display: flex; gap: var(--space-4); align-items: flex-end; flex-wrap: wrap;">
                 <div>
-                  <label for="selectOptMode" style="font-size: 0.78rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 6px;">Location Mode</label>
+                  <label for="selectOptMode" style="font-size: 0.82rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); display: block; margin-bottom: 8px;">Location</label>
                   <select id="selectOptMode" class="form-control" style="width: auto;">
-                    <option value="PREFERRED" selected>PREFERRED (maxKm)</option>
-                    <option value="STRICT">STRICT (Same-city)</option>
+                    <option value="PREFERRED" selected>PREFERRED</option>
+                    <option value="STRICT">STRICT</option>
                   </select>
                 </div>
                 <div>
-                  <label for="inputOptMaxKm" style="font-size: 0.78rem; font-weight: 500; display: block; margin-bottom: 6px;">maxKm</label>
+                  <label for="inputOptMaxKm" style="font-size: 0.82rem; font-weight: 500; display: block; margin-bottom: 8px;">maxKm</label>
                   <input type="number" id="inputOptMaxKm" class="form-control" value="250" min="0" max="2000" step="10" style="width: 96px;">
                 </div>
                 <div>
-                  <label for="inputOptAlpha" style="font-size: 0.78rem; font-weight: 500; display: block; margin-bottom: 6px;">&alpha; (Urgency)</label>
-                  <input type="number" id="inputOptAlpha" class="form-control" value="1.0" step="0.1" style="width: 84px;">
+                  <label for="inputOptAlpha" style="font-size: 0.82rem; font-weight: 500; display: block; margin-bottom: 8px;">&alpha;</label>
+                  <input type="number" id="inputOptAlpha" class="form-control" value="1.0" step="0.1" style="width: 80px;">
                 </div>
                 <div>
-                  <label for="inputOptBeta" style="font-size: 0.78rem; font-weight: 500; display: block; margin-bottom: 6px;">&beta; (Scarcity)</label>
-                  <input type="number" id="inputOptBeta" class="form-control" value="30" step="5" style="width: 84px;">
+                  <label for="inputOptBeta" style="font-size: 0.82rem; font-weight: 500; display: block; margin-bottom: 8px;">&beta;</label>
+                  <input type="number" id="inputOptBeta" class="form-control" value="30" step="5" style="width: 80px;">
                 </div>
                 <div>
-                  <label for="inputOptGamma" style="font-size: 0.78rem; font-weight: 500; display: block; margin-bottom: 6px;">&gamma; (Proximity)</label>
-                  <input type="number" id="inputOptGamma" class="form-control" value="40" step="5" style="width: 84px;">
+                  <label for="inputOptGamma" style="font-size: 0.82rem; font-weight: 500; display: block; margin-bottom: 8px;">&gamma;</label>
+                  <input type="number" id="inputOptGamma" class="form-control" value="40" step="5" style="width: 80px;">
                 </div>
                 <div>
-                  <label for="inputOptTau" style="font-size: 0.78rem; font-weight: 500; display: block; margin-bottom: 6px;">&tau; (km)</label>
-                  <input type="number" id="inputOptTau" class="form-control" value="150" step="10" style="width: 84px;">
+                  <label for="inputOptTau" style="font-size: 0.82rem; font-weight: 500; display: block; margin-bottom: 8px;">&tau; (km)</label>
+                  <input type="number" id="inputOptTau" class="form-control" value="150" step="10" style="width: 88px;">
                 </div>
               </div>
               <div style="display: flex; gap: 10px;">
-                <button id="btnRunOptSuite" type="button" class="btn btn-primary btn-sm">Run Optimization Suite</button>
-                <button id="btnRunOptBenchmark" type="button" class="btn btn-outline btn-sm">Run Benchmark (Seed 42)</button>
+                <button id="btnRunOptSuite" type="button" class="btn btn-primary btn-sm">Run Suite</button>
+                <button id="btnRunOptBenchmark" type="button" class="btn btn-outline btn-sm">Benchmark (Seed 42)</button>
               </div>
             </div>
           </div>
 
-          <div class="grid-2" style="margin-bottom: var(--space-6);">
+          <div class="grid-2" style="margin-bottom: var(--space-8);">
             <div class="card">
               <div class="card-header">
-                <h3>(a) Hopcroft-Karp Phase Trace (O(E&middot;&radic;V))</h3>
+                <h3>Hopcroft-Karp Phases</h3>
                 <span class="badge" id="hkOpsBadge">Ops: --</span>
               </div>
-              <div class="table-container" style="margin-bottom: var(--space-3);">
+              <div class="table-container" style="margin-bottom: var(--space-4);">
                 <table class="data-table">
                   <thead>
                     <tr>
                       <th>Phase</th>
-                      <th>BFS Layers</th>
-                      <th>Augmenting Paths</th>
-                      <th>Cumulative |M|</th>
+                      <th>Layers</th>
+                      <th>Paths</th>
+                      <th>|M|</th>
                     </tr>
                   </thead>
                   <tbody id="tbodyHkPhaseTable"></tbody>
@@ -1224,22 +1187,22 @@
 
             <div class="card">
               <div class="card-header">
-                <h3>(b) Deterministic Benchmark: Kuhn vs. Hopcroft-Karp</h3>
+                <h3>Kuhn vs. Hopcroft-Karp</h3>
                 <span class="badge" id="benchmarkWinnerBadge">Winner: HK</span>
               </div>
               <div class="benchmark-svg-wrap">
                 <svg id="benchmarkSvgChart" viewBox="0 0 680 270" style="width: 100%; height: auto;" role="img" aria-label="Operations versus graph size chart comparing Kuhn and Hopcroft-Karp"></svg>
               </div>
-              <div class="table-container" style="margin-top: var(--space-3);">
+              <div class="table-container" style="margin-top: var(--space-4);">
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>Size / Side</th>
-                      <th>Edges |E|</th>
+                      <th>Size</th>
+                      <th>|E|</th>
                       <th>|M|</th>
-                      <th>Kuhn Ops</th>
-                      <th>HK Ops</th>
-                      <th>ms (Kuhn / HK)</th>
+                      <th>Kuhn</th>
+                      <th>HK</th>
+                      <th>ms</th>
                     </tr>
                   </thead>
                   <tbody id="tbodyBenchmarkResults"></tbody>
@@ -1248,32 +1211,32 @@
             </div>
           </div>
 
-          <div class="card" style="margin-bottom: var(--space-6);">
+          <div class="card" style="margin-bottom: var(--space-8);">
             <div class="card-header">
               <div>
-                <h3>(c) Hungarian Weight Matrix Heatmap &amp; LP Dual Variables (u, v)</h3>
-                <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 2px;">
-                  Cells show W(d,r) = &alpha;&middot;U(r) + &beta;&middot;S(d) + &gamma;&middot;P(d,r). Crimson-bordered &#9733; cells indicate chosen cardinality-first assignments.
+                <h3>Hungarian Weight Heatmap &amp; Duals</h3>
+                <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">
+                  W(d,r) = &alpha;&middot;U(r) + &beta;&middot;S(d) + &gamma;&middot;P(d,r). Bordered &#9733; cells are selected matches.
                 </p>
               </div>
               <span class="badge" id="hungarianTotalWeightBadge">Total W = --</span>
             </div>
-            <div class="table-container" id="hungarianHeatmapContainer" style="margin-bottom: var(--space-5);"></div>
+            <div class="table-container" id="hungarianHeatmapContainer" style="margin-bottom: var(--space-6);"></div>
             <div class="grid-2" id="hungarianDualsContainer"></div>
           </div>
 
           <div class="card">
             <div class="card-header">
               <div>
-                <h3>(d) Hall's Theorem Deficiency Witnesses &amp; K&ouml;nig Minimum Vertex Cover</h3>
-                <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 2px;">
-                  For each unmatched patient, alternating-path reachability produces S with |N(S)| &lt; |S|, and K&ouml;nig's cover satisfies |C| = |M|.
+                <h3>Hall's Deficiency &amp; K&ouml;nig Cover</h3>
+                <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">
+                  Unmatched witnesses satisfy |N(S)| &lt; |S| and minimum cover satisfies |C| = |M|.
                 </p>
               </div>
               <span class="badge" id="konigStatusBadge">K&ouml;nig |C| = |M|</span>
             </div>
             <div id="hallDeficiencyContainer"></div>
-            <div id="konigCoverContainer" style="margin-top: var(--space-4);"></div>
+            <div id="konigCoverContainer" style="margin-top: var(--space-5);"></div>
           </div>
         </div>
       </section>
@@ -1282,20 +1245,16 @@
       <section id="viewMathMatrix" class="view-route">
         <div class="view-header">
           <div class="view-header-title">
-            <span class="view-header-eyebrow">Discrete Mathematics // Module 04</span>
-            <h1>8&times;8 Red Blood Cell <strong>Compatibility Matrix</strong></h1>
-            <p>Binary compatibility relation R<sub>comp</sub> &sube; BloodGroup &times; BloodGroup governing all feasible graph edges.</p>
+            <h1>8&times;8 Compatibility <strong>Matrix</strong></h1>
+            <p>Binary blood compatibility relation R<sub>comp</sub> across all 64 pairs.</p>
           </div>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <h3>Relation Table: Donor &rarr; Recipient</h3>
-            <span class="badge">64 Cartesian Pairs</span>
+            <h3>Donor &rarr; Recipient</h3>
+            <span class="badge">64 Pairs</span>
           </div>
-          <p style="font-size: 0.9rem; margin-bottom: var(--space-4);">
-            Shows all 64 possible blood combinations. O- is the universal donor; AB+ is the universal recipient:
-          </p>
           <div id="mathMatrixContainer"></div>
         </div>
       </section>
@@ -1368,14 +1327,14 @@
   <script src="js/api.js?v=7"></script>
   <script src="js/state.js?v=7"></script>
   <script src="js/motion/scroll-runtime.js?v=7"></script>
-  <script src="js/motion/blood-cell-scene.js?v=7"></script>
+  <script src="js/motion/blood-cell-scene.js?v=9"></script>
   <script src="js/ui/toast.js?v=7"></script>
   <script src="js/ui/drawer.js?v=7"></script>
   <script src="js/ui/command-palette.js?v=7"></script>
   <script src="js/ui/demo-guide.js?v=7"></script>
   <script src="js/pages/landing.js?v=7"></script>
-  <script src="js/pages/dashboard.js?v=7"></script>
-  <script src="js/pages/find-donors.js?v=7"></script>
+  <script src="js/pages/dashboard.js?v=10"></script>
+  <script src="js/pages/find-donors.js?v=14"></script>
   <script src="js/pages/donors.js?v=7"></script>
   <script src="js/pages/patients.js?v=7"></script>
   <script src="js/pages/smart-allocation.js?v=7"></script>

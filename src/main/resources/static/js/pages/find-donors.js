@@ -77,22 +77,22 @@ window.FindDonorsPage = {
     const excluded = matches.filter(m => !m.eligible);
 
     let html = `
-      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6);">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-8); margin-bottom: var(--space-2);">
         <div>
-          <h2 style="font-size: 1.35rem;">
-            Potential Donors for ${escapeHtml(recipient.name)}
-            <span class="blood-badge" style="margin-left: 8px;">${recipient.requiredBloodGroup}</span>
+          <h2 style="font-size: 1.45rem;">
+            ${escapeHtml(recipient.name)}
+            <span class="blood-badge" style="margin-left: 10px;">${recipient.requiredBloodGroup}</span>
           </h2>
-          <p style="font-size: 0.9rem; margin-top: 2px;">
-            ${escapeHtml(recipient.city)} Hospital &bull; Urgency: <span class="urgency-badge ${recipient.urgency.toLowerCase()}">${recipient.urgency}</span>
+          <p style="font-size: 0.94rem; color: var(--text-secondary); margin-top: 6px;">
+            ${escapeHtml(recipient.city)} &bull; <span class="urgency-badge ${recipient.urgency.toLowerCase()}">${recipient.urgency}</span>
           </p>
         </div>
         <div style="display: flex; align-items: center; gap: 12px;">
           <a href="#math-set-lab" class="math-bridge-link" onclick="AppState.setLayer('math')">
-            ${Icons.flask()} See the math behind this
+            ${Icons.flask()} View Math
           </a>
-          <span class="badge" style="background: var(--bg-subtle); padding: 6px 12px; border-radius: var(--radius-full); font-weight: 600; font-size: 0.85rem;">
-            ${totalEligible} potential donor${totalEligible !== 1 ? 's' : ''} available
+          <span class="badge" style="padding: 8px 14px; font-size: 0.85rem;">
+            ${totalEligible} donor${totalEligible !== 1 ? 's' : ''} ready
           </span>
         </div>
       </div>
@@ -121,46 +121,93 @@ window.FindDonorsPage = {
       // Donor Cards Grid
       html += `
         <div class="donor-card-grid">
-          ${eligible.map((m, idx) => `
-            <div class="donor-card stagger-in stagger-${(idx % 5) + 1}">
-              ${idx === 0 && m.sameCity ? `<span class="donor-rank-badge">Best Match &bull; Local</span>` : ''}
-              <div>
-                <div class="donor-card-header">
-                  <div style="display: flex; align-items: center; gap: 10px;">
-                    <div class="avatar-badge">${m.donor.name.charAt(0)}</div>
-                    <div>
-                      <h4 style="font-size: 1.05rem;">${escapeHtml(m.donor.name)}</h4>
-                      <span style="font-size: 0.8rem; color: var(--text-muted);">ID: ${m.donor.donorId}</span>
+          ${eligible.map((m, idx) => {
+            const isBestLocal = idx === 0 && m.sameCity;
+            const lastDonated = m.donor.lastDonationDate ? escapeHtml(m.donor.lastDonationDate) : 'No record';
+            return `
+            <div class="donor-card ${isBestLocal ? 'donor-card--best' : ''} stagger-in stagger-${(idx % 5) + 1}" tabindex="0">
+              <div class="donor-card-base">
+                <div>
+                  <div class="donor-card-header">
+                    <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                      <div class="avatar-badge">${m.donor.name.charAt(0)}</div>
+                      <div style="min-width: 0;">
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                          <h4 style="font-size: 1.05rem; margin: 0;">${escapeHtml(m.donor.name)}</h4>
+                          ${isBestLocal ? `<span class="donor-rank-badge">Best Local</span>` : ''}
+                        </div>
+                        <span style="font-size: 0.82rem; color: var(--text-muted);">ID: ${m.donor.donorId}</span>
+                      </div>
+                    </div>
+                    <span class="blood-badge">${m.donor.bloodGroup}</span>
+                  </div>
+
+                  <div class="donor-card-body">
+                    <div class="donor-info-row">
+                      ${Icons.mapPin()}
+                      <span>${escapeHtml(m.donor.city)} &bull; ${m.sameCity ? '<strong>Same city</strong>' : '<span style="color:var(--text-muted);">Nearby city</span>'}</span>
+                    </div>
+                    <div class="donor-info-row">
+                      ${Icons.phone()}
+                      <span>${escapeHtml(m.donor.contactNumber)}</span>
                     </div>
                   </div>
-                  <span class="blood-badge">${m.donor.bloodGroup}</span>
                 </div>
 
-                <div class="donor-card-body">
-                  <div class="donor-info-row">
-                    ${Icons.mapPin()}
-                    <span>${escapeHtml(m.donor.city)} &bull; ${m.sameCity ? '<strong style="color:var(--color-success-600);">Same city</strong>' : '<span style="color:var(--color-warning-600);">Inter-city transit</span>'}</span>
-                  </div>
-                  <div class="donor-info-row">
-                    ${Icons.phone()}
-                    <span>${escapeHtml(m.donor.contactNumber)}</span>
-                  </div>
-                  <div style="margin-top: 8px; font-size: 0.84rem; color: var(--text-secondary);">
-                    ${escapeHtml(m.reason)}
-                  </div>
+                <div class="donor-card-footer">
+                  <span class="badge" style="padding: 5px 12px; font-size: 0.78rem;">Ready</span>
+                  <button class="btn btn-secondary btn-sm" onclick="Toast.info('Contact request simulated for donor ${m.donor.donorId}. (Educational model only)')">
+                    Contact
+                  </button>
                 </div>
               </div>
 
-              <div style="display: flex; align-items: center; justify-content: space-between; padding-top: var(--space-3); border-top: 1px solid var(--border-color);">
-                <span class="badge" style="background: var(--color-success-50); color: var(--color-success-600); font-size: 0.8rem; font-weight: 700; padding: 4px 8px; border-radius: 4px;">
-                  Ready to Donate
-                </span>
-                <button class="btn btn-secondary btn-sm" onclick="Toast.info('Contact request simulated for donor ${m.donor.donorId}. (Educational model only)')">
-                  Contact Donor
-                </button>
+              <!-- Smooth In-Place Hover Detail Popup -->
+              <div class="donor-hover-popup" role="region" aria-label="Detailed profile for ${escapeHtml(m.donor.name)}">
+                <div class="donor-popup-row donor-popup-head">
+                  <div>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                      <strong style="font-size: 1.08rem; color: #FFFFFF;">${escapeHtml(m.donor.name)}</strong>
+                      ${isBestLocal ? `<span class="donor-rank-badge">Best Local</span>` : ''}
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Donor ${escapeHtml(m.donor.donorId)} &bull; ${escapeHtml(m.donor.city)}</div>
+                  </div>
+                  <span class="blood-badge">${escapeHtml(m.donor.bloodGroup)}</span>
+                </div>
+
+                <div class="donor-popup-row donor-popup-grid">
+                  <div>
+                    <span class="donor-popup-label">Compatibility</span>
+                    <span class="donor-popup-val">${m.bloodCompatible ? 'ABO/Rh Match' : 'Incompatible'}</span>
+                  </div>
+                  <div>
+                    <span class="donor-popup-label">Last Donated</span>
+                    <span class="donor-popup-val tabular-nums">${lastDonated}</span>
+                  </div>
+                  <div>
+                    <span class="donor-popup-label">Proximity</span>
+                    <span class="donor-popup-val">${m.sameCity ? 'Local City' : 'Inter-City'}</span>
+                  </div>
+                  <div>
+                    <span class="donor-popup-label">Phone</span>
+                    <span class="donor-popup-val tabular-nums">${escapeHtml(m.donor.contactNumber)}</span>
+                  </div>
+                </div>
+
+                <div class="donor-popup-row donor-popup-reason">
+                  ${escapeHtml(m.reason)}
+                </div>
+
+                <div class="donor-popup-row donor-popup-actions">
+                  <span class="badge" style="padding: 5px 12px; font-size: 0.78rem;">Cleared</span>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="Toast.info('Contact request simulated for donor ${m.donor.donorId}. (Educational model only)')">
+                    Contact Donor &rarr;
+                  </button>
+                </div>
               </div>
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       `;
     }
