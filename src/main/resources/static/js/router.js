@@ -23,8 +23,7 @@ window.Router = {
     'math-graph-lab': { viewId: 'viewMathGraphLab', layer: 'math', init: () => window.GraphLabPage && window.GraphLabPage.load() },
     'math-matching-lab': { viewId: 'viewMathMatchingLab', layer: 'math', init: () => window.MatchingLabPage && window.MatchingLabPage.load('kuhn') },
     'math-optimization': { viewId: 'viewMathMatchingLab', layer: 'math', init: () => window.MatchingLabPage && window.MatchingLabPage.load('optimization') },
-    'math-matrix': { viewId: 'viewMathMatrix', layer: 'math', init: () => window.MatrixVivaPage && window.MatrixVivaPage.loadMatrix() },
-    'math-viva': { viewId: 'viewMathViva', layer: 'math', init: () => window.MatrixVivaPage && window.MatrixVivaPage.loadViva() }
+    'math-matrix': { viewId: 'viewMathMatrix', layer: 'math', init: () => window.MatrixVivaPage && window.MatrixVivaPage.loadMatrix() }
   },
 
   init() {

@@ -118,7 +118,6 @@ window.CommandPalette = {
       { label: 'Math Lab: Kuhn Matching Lab (Augmenting Paths)', category: 'Academic', icon: Icons.sparkles(), action: () => { AppState.setLayer('math'); Router.navigate('math-matching-lab'); } },
       { label: 'Math Lab: Optimization (Hopcroft-Karp, Hungarian, Hall)', category: 'Academic', icon: Icons.sparkles(), action: () => { AppState.setLayer('math'); Router.navigate('math-optimization'); } },
       { label: 'Math Lab: 8x8 Compatibility Matrix', category: 'Academic', icon: Icons.drop(), action: () => { AppState.setLayer('math'); Router.navigate('math-matrix'); } },
-      { label: 'Math Lab: 30 Viva Questions & Guide', category: 'Academic', icon: Icons.info(), action: () => { AppState.setLayer('math'); Router.navigate('math-viva'); } },
 
       { label: '+ Register New Donor', category: 'Action', icon: Icons.userPlus(), action: () => Drawer.open('add-donor') },
       { label: '+ Request Blood (New Patient)', category: 'Action', icon: Icons.heartPulse(), action: () => Drawer.open('add-patient') },
