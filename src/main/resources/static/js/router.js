@@ -1,11 +1,15 @@
 /**
  * Router & View Transition Manager for HemoMatch
- * Supports deep-linking, animated crossfades, and automatic Layer A / Layer B switching.
+ * Supports #home landing showcase + functional operations & Math Lab routes,
+ * switching the Three.js blood cell between scroll-storytelling mode and calm mode.
  */
 
 window.Router = {
   routes: {
-    // Layer A (User-Facing)
+    // Showcase Landing Route
+    'home': { viewId: 'viewLanding', layer: 'user', isLanding: true, init: () => window.LandingPage && window.LandingPage.init() },
+
+    // Layer A (User-Facing Operations)
     'dashboard': { viewId: 'viewDashboard', layer: 'user', init: () => window.DashboardPage && window.DashboardPage.load() },
     'find-donors': { viewId: 'viewFindDonors', layer: 'user', init: () => window.FindDonorsPage && window.FindDonorsPage.load() },
     'donors': { viewId: 'viewDonors', layer: 'user', init: () => window.DonorsPage && window.DonorsPage.load() },
@@ -27,7 +31,6 @@ window.Router = {
     window.addEventListener('hashchange', () => this.handleHashChange());
     this.handleHashChange();
 
-    // Listen to layer toggle from state
     AppState.subscribe((event, payload) => {
       if (event === 'layer') {
         const curRoute = this.getRouteFromHash();
@@ -43,35 +46,59 @@ window.Router = {
 
   getRouteFromHash() {
     const raw = window.location.hash.replace('#', '').trim();
-    return raw || 'dashboard';
+    return raw || 'home';
   },
 
   handleHashChange() {
     const routeName = this.getRouteFromHash();
-    const route = this.routes[routeName] || this.routes['dashboard'];
-    const activeRouteKey = this.routes[routeName] ? routeName : 'dashboard';
+    const route = this.routes[routeName] || this.routes['home'];
+    const activeRouteKey = this.routes[routeName] ? routeName : 'home';
 
     AppState.activeRoute = activeRouteKey;
 
-    // Automatically align layer state
     if (route.layer !== AppState.layer) {
       AppState.setLayer(route.layer);
     }
 
-    // Update active nav links
-    this.updateActiveNavLinks(activeRouteKey);
-
-    // Switch panels with crossfade
+    const isLanding = Boolean(route.isLanding);
+    this.syncShellChrome(isLanding, activeRouteKey);
     this.switchView(route.viewId);
 
-    // Execute route lifecycle
+    if (window.BloodCellScene) {
+      BloodCellScene.setLandingMode(isLanding);
+    }
+
     if (typeof route.init === 'function') {
       route.init();
     }
+
+    if (!isLanding && window.LandingPage) {
+      LandingPage.setTaglineIndex(-1);
+      LandingPage.clearScrollTriggers();
+    }
+
+    setTimeout(() => {
+      if (window.MotionRuntime) MotionRuntime.refreshScrollTrigger();
+    }, 60);
+  },
+
+  syncShellChrome(isLanding, activeRouteKey) {
+    const navEl = document.getElementById('siteNav');
+    const mainEl = document.getElementById('appMain');
+
+    document.body.classList.toggle('is-functional-route', !isLanding);
+    if (navEl) navEl.classList.toggle('is-functional', !isLanding);
+    if (mainEl) mainEl.classList.toggle('is-functional-view', !isLanding);
+
+    this.updateActiveNavLinks(activeRouteKey);
   },
 
   navigate(routeName) {
-    window.location.hash = `#${routeName}`;
+    if (window.location.hash === `#${routeName}`) {
+      this.handleHashChange();
+    } else {
+      window.location.hash = `#${routeName}`;
+    }
   },
 
   switchView(targetViewId) {
@@ -82,14 +109,19 @@ window.Router = {
     const targetEl = document.getElementById(targetViewId);
     if (targetEl) {
       targetEl.classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.MotionRuntime) {
+        MotionRuntime.scrollToTop(true);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
     }
   },
 
   updateActiveNavLinks(activeRouteKey) {
-    document.querySelectorAll('.nav-item a').forEach(link => {
-      const href = link.getAttribute('href') || '';
-      link.classList.toggle('active', href === `#${activeRouteKey}`);
+    document.querySelectorAll('[data-menu-route], .nav-pill-btn[data-route]').forEach(link => {
+      const target = link.getAttribute('data-menu-route') || link.getAttribute('data-route') || '';
+      link.classList.toggle('is-current', target === activeRouteKey);
+      link.classList.toggle('active', target === activeRouteKey);
     });
   }
 };

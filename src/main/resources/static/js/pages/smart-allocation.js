@@ -366,13 +366,13 @@ window.SmartAllocationPage = {
         if (!this.animationInProgress) return;
         const pathEl = document.getElementById(`allocPath_${idx}`);
         if (pathEl) {
-          pathEl.setAttribute('stroke', '#10b981');
-          pathEl.setAttribute('stroke-width', '3');
+          pathEl.setAttribute('stroke', '#FFFFFF');
+          pathEl.setAttribute('stroke-width', '2.5');
           pathEl.removeAttribute('stroke-dasharray');
 
           const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          circle.setAttribute('r', '6');
-          circle.setAttribute('fill', '#10b981');
+          circle.setAttribute('r', '5');
+          circle.setAttribute('fill', '#B3333F');
 
           const animMotion = document.createElementNS('http://www.w3.org/2000/svg', 'animateMotion');
           animMotion.setAttribute('dur', '0.8s');
@@ -428,7 +428,7 @@ window.SmartAllocationPage = {
           <text x="30" y="5" fill="var(--text-main)" font-size="12" font-weight="700" text-anchor="middle">${escapeHtml(p.recipientId)} (${escapeHtml(p.requiredBloodGroup)})</text>
         </g>
         <path d="M ${leftX + 20} ${y} C ${leftX + 160} ${y}, ${rightX - 160} ${y}, ${rightX - 20} ${y}"
-              fill="none" stroke="#10b981" stroke-width="3" />
+              fill="none" stroke="#FFFFFF" stroke-width="2.5" />
       `;
     });
 

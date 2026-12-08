@@ -139,22 +139,22 @@ window.SetLabPage = {
         </div>
 
         <!-- Venn Diagram SVG Representation -->
-        <div style="background: var(--bg-app); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: var(--space-4); text-align: center; margin-bottom: var(--space-5);">
+        <div style="background: #0D0D0D; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-4); text-align: center; margin-bottom: var(--space-5);">
           <svg viewBox="0 0 420 220" style="max-width: 420px; width: 100%; height: auto;">
             <!-- Circle A (Blood) -->
-            <circle cx="170" cy="100" r="75" fill="rgba(239, 68, 68, 0.15)" stroke="#ef4444" stroke-width="2" />
-            <text x="120" y="80" fill="#dc2626" font-size="12" font-weight="700">Set A (Blood)</text>
+            <circle cx="170" cy="100" r="75" fill="rgba(179, 51, 63, 0.22)" stroke="#B3333F" stroke-width="2" />
+            <text x="120" y="80" fill="#F07580" font-size="12" font-weight="700">Set A (Blood)</text>
 
             <!-- Circle B (Available) -->
-            <circle cx="250" cy="100" r="75" fill="rgba(99, 102, 241, 0.15)" stroke="#6366f1" stroke-width="2" />
-            <text x="300" y="80" fill="#4f46e5" font-size="12" font-weight="700">Set B (Avail)</text>
+            <circle cx="250" cy="100" r="75" fill="rgba(255, 255, 255, 0.1)" stroke="#FFFFFF" stroke-width="2" />
+            <text x="300" y="80" fill="#FFFFFF" font-size="12" font-weight="700">Set B (Avail)</text>
 
             <!-- Circle C (City) -->
-            <circle cx="210" cy="140" r="75" fill="rgba(16, 185, 129, 0.15)" stroke="#10b981" stroke-width="2" />
-            <text x="210" y="200" fill="#059669" font-size="12" font-weight="700" text-anchor="middle">Set C (City)</text>
+            <circle cx="210" cy="140" r="75" fill="rgba(184, 184, 184, 0.1)" stroke="#9A9A9A" stroke-width="2" />
+            <text x="210" y="200" fill="#B8B8B8" font-size="12" font-weight="700" text-anchor="middle">Set C (City)</text>
 
             <!-- Overlap Text -->
-            <text x="210" y="115" fill="var(--text-main)" font-size="13" font-weight="800" text-anchor="middle">
+            <text x="210" y="115" fill="#FFFFFF" font-size="13" font-weight="800" text-anchor="middle">
               { ${Array.from(resultIds).join(', ')} }
             </text>
           </svg>
@@ -164,7 +164,7 @@ window.SetLabPage = {
         </div>
 
         <!-- Computed Result Callout -->
-        <div style="background: rgba(99, 102, 241, 0.08); border: 1px solid var(--color-math-500); padding: var(--space-4); border-radius: var(--radius-md); margin-bottom: var(--space-5);">
+        <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-strong); padding: var(--space-4); border-radius: var(--radius-md); margin-bottom: var(--space-5);">
           <h3 style="color: var(--color-math-600); font-size: 1.1rem; margin-bottom: 4px;">
             Computed Set Result: { ${Array.from(resultIds).join(', ') || '∅'} }
           </h3>

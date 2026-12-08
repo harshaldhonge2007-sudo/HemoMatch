@@ -99,8 +99,8 @@ window.GraphLabPage = {
           shape: 'box',
           x: -260,
           y: (idx - donors.length / 2) * 55,
-          color: { background: '#fee2e2', border: '#c1121f' },
-          font: { color: '#0f172a', size: 12 }
+          color: { background: '#261215', border: '#B3333F' },
+          font: { color: '#FFFFFF', size: 12, face: 'Montserrat, sans-serif' }
         });
       });
 
@@ -111,8 +111,8 @@ window.GraphLabPage = {
           shape: 'ellipse',
           x: 260,
           y: (idx - recipients.length / 2) * 55,
-          color: { background: '#e0e7ff', border: '#6366f1' },
-          font: { color: '#0f172a', size: 12 }
+          color: { background: '#1A1A1A', border: '#FFFFFF' },
+          font: { color: '#FFFFFF', size: 12, face: 'Montserrat, sans-serif' }
         });
       });
 
@@ -120,8 +120,8 @@ window.GraphLabPage = {
         id: e.id,
         from: e.from,
         to: e.to,
-        color: { color: e.sameCity ? '#10b981' : '#cbd5e1' },
-        width: e.sameCity ? 2.5 : 1.2
+        color: { color: e.sameCity ? '#FFFFFF' : 'rgba(255,255,255,0.22)' },
+        width: e.sameCity ? 2.2 : 1.0
       }));
 
       const data = {

@@ -17,7 +17,6 @@ window.CommandPalette = {
     this.inputEl = document.getElementById('cmdInput');
     this.resultsEl = document.getElementById('cmdResults');
 
-    // Trigger button in header
     const triggerBtn = document.getElementById('btnCmdTrigger');
     if (triggerBtn) {
       triggerBtn.addEventListener('click', () => this.open());
@@ -27,9 +26,7 @@ window.CommandPalette = {
       this.backdrop.addEventListener('click', () => this.close());
     }
 
-    // Global keyboard listener
     window.addEventListener('keydown', (e) => {
-      // Cmd/Ctrl + K opens command palette
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         if (this.isOpen()) {
@@ -39,19 +36,16 @@ window.CommandPalette = {
         }
       }
 
-      // 'M' shortcut toggles Math Lab when not typing in an input
       if (e.key.toLowerCase() === 'm' && !this.isOpen() && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
         e.preventDefault();
         AppState.toggleLayer();
         Toast.info(`Switched to ${AppState.layer === 'math' ? 'Math Lab (Academic Mode)' : 'HemoMatch (Healthcare Platform)'}`);
       }
 
-      // Escape closes palette
       if (e.key === 'Escape' && this.isOpen()) {
         this.close();
       }
 
-      // Arrow navigation
       if (this.isOpen()) {
         if (e.key === 'ArrowDown') {
           e.preventDefault();
@@ -76,6 +70,7 @@ window.CommandPalette = {
   },
 
   open() {
+    if (window.MotionRuntime) MotionRuntime.pauseScroll();
     this.backdrop.classList.add('active');
     this.paletteEl.classList.add('active');
     this.inputEl.value = '';
@@ -87,6 +82,7 @@ window.CommandPalette = {
   close() {
     if (this.backdrop) this.backdrop.classList.remove('active');
     if (this.paletteEl) this.paletteEl.classList.remove('active');
+    if (window.MotionRuntime) MotionRuntime.resumeScroll();
   },
 
   navigate(dir) {
@@ -108,15 +104,15 @@ window.CommandPalette = {
     const isMath = AppState.layer === 'math';
 
     const defaultCommands = [
-      // Navigation Layer A
-      { label: 'Go to Dashboard', category: 'Navigation', icon: Icons.heartPulse(), action: () => Router.navigate('dashboard') },
+      { label: 'Go to Home Showcase', category: 'Navigation', icon: Icons.drop(), action: () => Router.navigate('home') },
+      { label: 'Go to Operations Dashboard', category: 'Navigation', icon: Icons.heartPulse(), action: () => Router.navigate('dashboard') },
       { label: 'Find Donors for Patient', category: 'Navigation', icon: Icons.search(), action: () => Router.navigate('find-donors') },
       { label: 'Smart Allocation (Matching)', category: 'Navigation', icon: Icons.sparkles(), action: () => Router.navigate('smart-allocation') },
       { label: 'Network Map', category: 'Navigation', icon: Icons.network(), action: () => Router.navigate('network-map') },
       { label: 'Manage Donors', category: 'Navigation', icon: Icons.users(), action: () => Router.navigate('donors') },
       { label: 'Manage Patients', category: 'Navigation', icon: Icons.heartPulse(), action: () => Router.navigate('patients') },
+      { label: 'About HemoMatch', category: 'Navigation', icon: Icons.info(), action: () => Router.navigate('about') },
 
-      // Math Lab Routes
       { label: 'Math Lab: Set Theory Lab', category: 'Academic', icon: Icons.flask(), action: () => { AppState.setLayer('math'); Router.navigate('math-set-lab'); } },
       { label: 'Math Lab: Graph Theory Lab (BFS/DFS)', category: 'Academic', icon: Icons.network(), action: () => { AppState.setLayer('math'); Router.navigate('math-graph-lab'); } },
       { label: 'Math Lab: Kuhn Matching Lab (Augmenting Paths)', category: 'Academic', icon: Icons.sparkles(), action: () => { AppState.setLayer('math'); Router.navigate('math-matching-lab'); } },
@@ -124,16 +120,13 @@ window.CommandPalette = {
       { label: 'Math Lab: 8x8 Compatibility Matrix', category: 'Academic', icon: Icons.drop(), action: () => { AppState.setLayer('math'); Router.navigate('math-matrix'); } },
       { label: 'Math Lab: 30 Viva Questions & Guide', category: 'Academic', icon: Icons.info(), action: () => { AppState.setLayer('math'); Router.navigate('math-viva'); } },
 
-      // Quick Actions
       { label: '+ Register New Donor', category: 'Action', icon: Icons.userPlus(), action: () => Drawer.open('add-donor') },
-      { label: '+ Register New Patient', category: 'Action', icon: Icons.heartPulse(), action: () => Drawer.open('add-patient') },
-      { label: 'Toggle Light / Dark Theme', category: 'Settings', icon: Icons.sun(), action: () => AppState.toggleTheme() },
+      { label: '+ Request Blood (New Patient)', category: 'Action', icon: Icons.heartPulse(), action: () => Drawer.open('add-patient') },
       { label: isMath ? 'Switch to User App (HemoMatch)' : 'Switch to Math Lab (Academic Mode) [M]', category: 'Settings', icon: Icons.flask(), action: () => AppState.toggleLayer() }
     ];
 
     let items = defaultCommands.filter(c => c.label.toLowerCase().includes(q) || c.category.toLowerCase().includes(q));
 
-    // Also match donors and recipients from cache if query provided
     if (q.length >= 2 && AppState.recipients) {
       AppState.recipients.forEach(r => {
         if (r.recipientId.toLowerCase().includes(q) || r.name.toLowerCase().includes(q)) {
@@ -170,14 +163,13 @@ window.CommandPalette = {
     this.resultsEl.innerHTML = this.currentItems.map((item, idx) => `
       <div class="cmd-item ${idx === this.selectedIndex ? 'selected' : ''}" onclick="CommandPalette.selectIndex(${idx})">
         <div style="display: flex; align-items: center; gap: 10px;">
-          <span style="color: var(--color-primary-600); display: flex;">${item.icon}</span>
+          <span style="display: flex;">${item.icon}</span>
           <span>${escapeHtml(item.label)}</span>
         </div>
         <span class="kbd-shortcut">${escapeHtml(item.category)}</span>
       </div>
     `).join('');
 
-    // Ensure selected item is scrolled into view
     const selectedEl = this.resultsEl.querySelector('.cmd-item.selected');
     if (selectedEl) {
       selectedEl.scrollIntoView({ block: 'nearest' });

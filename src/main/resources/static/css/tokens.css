@@ -1,47 +1,52 @@
 /* ==========================================================================
-   HemoMatch — "The Blood Bank Ledger" Design Tokens
-   All colors, typography, borders, spacing, and motion tokens live here.
+   HemoMatch — Minimal Dark WebGL Design Tokens
+   Pure black canvas, white geometric type, deep crimson blood cell accent.
+   All body & secondary greys tuned to meet WCAG AA (>= 4.5:1) on black.
    ========================================================================== */
 
 :root {
-  /* Core Ledger Surface & Ink Palette (Light Mode = Hero Paper) */
-  --paper: #F2EEE6;
-  --paper-alt: #EAE4D8;
-  --paper-elevated: #F8F5EE;
-  --ink: #161412;
-  --ink-secondary: #3A3631;
-  --ink-muted: #635E56;
+  /* Core Surfaces */
+  --bg-void: #000000;
+  --bg-footer: #151515;
+  --bg-surface: #1A1A1A;
+  --bg-surface-elevated: #242424;
+  --bg-faq-open: #5F5F5F;
+  --bg-faq-gradient: linear-gradient(180deg, #3A3A3A 0%, #141414 100%);
 
-  /* Structural Rules */
-  --rule: #161412;
-  --rule-hairline: #CBC4B6;
+  /* Text Hierarchy (WCAG AA compliant on #000000 and #1A1A1A) */
+  --text-primary: #FFFFFF;
+  --text-secondary: #B8B8B8;   /* ~10.4:1 on #000, ~7.9:1 on #1A1A1A */
+  --text-muted: #9A9A9A;       /* ~7.4:1 on #000, ~5.8:1 on #1A1A1A */
+  --text-inverse: #000000;
 
-  /* Single Accent: Deep Arterial Crimson */
-  --crimson: #9E131B;
-  --crimson-hover: #7D0E15;
-  --crimson-ink: #F8F5EE;
+  /* Borders & Focus */
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.34);
+  --border-focus: #FFFFFF;
+  --focus-ring: 2px solid #FFFFFF;
+  --focus-offset: 2px;
+
+  /* Blood Cell & Urgent Accents */
+  --cell-crimson: #B3333F;
+  --cell-crimson-hover: #C93E4B;
+  --accent-urgent-text: #F07580; /* ~6.5:1 on #000000 for urgent inline labels */
+  --crimson-ink: #FFFFFF;        /* ~5.8:1 on #B3333F solid badge */
 
   /* Typography */
-  --font-serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-sans: var(--font-mono);
+  --font-serif: var(--font-sans);
 
   /* Type Scale */
-  --text-xs: 0.6875rem;    /* 11px - micro-labels */
-  --text-sm: 0.8125rem;    /* 13px - mono metadata & captions */
-  --text-base: 0.9375rem;  /* 15px - body / table rows */
-  --text-lg: 1.125rem;     /* 18px - section headers & patient names */
-  --text-xl: 1.5rem;       /* 24px - view titles */
-  --text-2xl: 2.25rem;     /* 36px - masthead / secondary display */
-  --text-display: 3.5rem;  /* 56px - stat strip numerals */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.25rem;      /* 20px */
+  --text-xl: 1.5rem;       /* 24px */
+  --text-2xl: 2.25rem;     /* 36px */
+  --text-display: 4rem;    /* 64px */
 
-  /* Border Widths & Square Corners */
-  --border-thin: 1px;
-  --border-thick: 2px;
-  --radius-none: 0px;
-  --radius-sm: 2px;
-
-  /* Spacing Scale (4px baseline) */
+  /* Spacing Scale (8px baseline + 4px micro) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -52,105 +57,92 @@
   --space-10: 40px;
   --space-12: 48px;
   --space-16: 64px;
+  --space-24: 96px;
 
-  /* Focus Ring */
-  --focus-ring: 2px solid var(--ink);
-  --focus-offset: 2px;
+  /* Radii & Borders */
+  --border-thin: 1px;
+  --border-thick: 2px;
+  --radius-none: 0px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
 
-  /* Purposeful Motion */
-  --duration-fast: 120ms;
-  --duration-normal: 220ms;
-  --duration-medium: 320ms;
-  --ease-ledger: cubic-bezier(0.2, 0, 0, 1);
+  /* Motion */
+  --duration-fast: 160ms;
+  --duration-normal: 280ms;
+  --duration-medium: 480ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-ledger: var(--ease-out);
 
-  /* ========================================================================
-     Token Aliases for Unmigrated Views (Strict Ledger Inheritance, No Glass)
-     ======================================================================== */
-  --bg-app: var(--paper);
-  --bg-surface: var(--paper);
-  --bg-surface-elevated: var(--paper-elevated);
-  --bg-subtle: var(--paper-alt);
-  --bg-hover: var(--paper-alt);
-  --border-color: var(--rule-hairline);
-  --border-focus: var(--ink);
-  --text-main: var(--ink);
-  --text-secondary: var(--ink-secondary);
-  --text-muted: var(--ink-muted);
-  --text-inverse: var(--paper);
-
-  --color-primary-50: var(--paper-alt);
-  --color-primary-100: var(--paper-alt);
-  --color-primary-200: var(--crimson);
-  --color-primary-300: var(--crimson);
-  --color-primary-600: var(--crimson);
-  --color-primary-700: var(--crimson-hover);
-  --color-primary-800: var(--crimson-hover);
-
-  --color-math-50: var(--paper-alt);
-  --color-math-100: var(--paper-alt);
-  --color-math-500: var(--ink);
-  --color-math-600: var(--ink);
-  --color-math-700: var(--ink);
-
-  --color-success-50: var(--paper-alt);
-  --color-success-500: var(--ink);
-  --color-success-600: var(--ink);
-  --color-warning-50: var(--paper-alt);
-  --color-warning-500: var(--ink);
-  --color-warning-600: var(--ink);
-  --color-danger-50: var(--paper-alt);
-  --color-danger-500: var(--crimson);
-  --color-danger-600: var(--crimson);
-  --color-info-50: var(--paper-alt);
-  --color-info-500: var(--ink);
-  --color-info-600: var(--ink);
-
-  --urgency-critical: var(--crimson-ink);
-  --urgency-critical-bg: var(--crimson);
-  --urgency-critical-border: var(--crimson);
-  --urgency-high: var(--ink);
-  --urgency-high-bg: transparent;
-  --urgency-high-border: var(--ink);
-  --urgency-medium: var(--ink-muted);
-  --urgency-medium-bg: transparent;
-  --urgency-medium-border: var(--rule-hairline);
-  --urgency-low: var(--ink-muted);
-  --urgency-low-bg: transparent;
-  --urgency-low-border: var(--rule-hairline);
-
-  --radius-xs: var(--radius-none);
-  --radius-md: var(--radius-sm);
-  --radius-lg: var(--radius-sm);
-  --radius-xl: var(--radius-sm);
-  --radius-full: var(--radius-sm);
-
+  /* Shadows (subtle dark depth) */
   --shadow-xs: none;
   --shadow-sm: none;
-  --shadow-md: none;
-  --shadow-lg: none;
-  --shadow-xl: none;
-  --shadow-drawer: none;
+  --shadow-md: 0 12px 36px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.72);
+  --shadow-xl: 0 32px 80px rgba(0, 0, 0, 0.85);
+  --shadow-drawer: -12px 0 48px rgba(0, 0, 0, 0.8);
 
-  --ease-out: var(--ease-ledger);
-  --ease-in-out: var(--ease-ledger);
-  --ease-spring: var(--ease-ledger);
-}
+  /* ========================================================================
+     Semantic Aliases for Existing Functional & Math Lab JS Modules
+     ======================================================================== */
+  --paper: var(--bg-void);
+  --paper-alt: var(--bg-surface);
+  --paper-elevated: var(--bg-surface-elevated);
+  --ink: var(--text-primary);
+  --ink-secondary: var(--text-secondary);
+  --ink-muted: var(--text-muted);
+  --rule: var(--border-strong);
+  --rule-hairline: var(--border-subtle);
+  --crimson: var(--cell-crimson);
+  --crimson-hover: var(--cell-crimson-hover);
 
-/* ==========================================================================
-   Dark Mode: Intentional Ink-Black Paper & Bone-White Text Inversion
-   ========================================================================== */
-[data-theme="dark"] {
-  --paper: #11100E;
-  --paper-alt: #1B1916;
-  --paper-elevated: #161411;
-  --ink: #EFECE4;
-  --ink-secondary: #C8C1B4;
-  --ink-muted: #9A9387;
+  --bg-app: var(--bg-void);
+  --bg-subtle: var(--bg-surface);
+  --bg-hover: var(--bg-surface-elevated);
+  --border-color: var(--border-subtle);
+  --text-main: var(--text-primary);
 
-  --rule: #EFECE4;
-  --rule-hairline: #332E27;
+  --color-primary-50: rgba(179, 51, 63, 0.16);
+  --color-primary-100: rgba(179, 51, 63, 0.24);
+  --color-primary-200: var(--cell-crimson);
+  --color-primary-300: var(--cell-crimson);
+  --color-primary-600: var(--accent-urgent-text);
+  --color-primary-700: var(--cell-crimson);
+  --color-primary-800: var(--cell-crimson);
 
-  --crimson: #D93842;
-  --crimson-hover: #EB4D57;
-  --crimson-ink: #11100E;
+  --color-math-50: rgba(255, 255, 255, 0.08);
+  --color-math-100: rgba(255, 255, 255, 0.12);
+  --color-math-500: #FFFFFF;
+  --color-math-600: #FFFFFF;
+  --color-math-700: #B8B8B8;
+
+  --color-success-50: rgba(255, 255, 255, 0.08);
+  --color-success-500: #D4D4D4;
+  --color-success-600: #FFFFFF;
+  --color-warning-50: rgba(255, 255, 255, 0.08);
+  --color-warning-500: #D4D4D4;
+  --color-warning-600: #B8B8B8;
+  --color-danger-50: rgba(179, 51, 63, 0.18);
+  --color-danger-500: var(--accent-urgent-text);
+  --color-danger-600: var(--accent-urgent-text);
+  --color-info-50: rgba(255, 255, 255, 0.08);
+  --color-info-500: #FFFFFF;
+  --color-info-600: #FFFFFF;
+
+  --urgency-critical: #FFFFFF;
+  --urgency-critical-bg: var(--cell-crimson);
+  --urgency-critical-border: var(--cell-crimson);
+  --urgency-high: #FFFFFF;
+  --urgency-high-bg: transparent;
+  --urgency-high-border: rgba(255, 255, 255, 0.6);
+  --urgency-medium: #B8B8B8;
+  --urgency-medium-bg: transparent;
+  --urgency-medium-border: rgba(255, 255, 255, 0.22);
+  --urgency-low: #9A9A9A;
+  --urgency-low-bg: transparent;
+  --urgency-low-border: rgba(255, 255, 255, 0.14);
 }

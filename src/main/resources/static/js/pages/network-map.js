@@ -47,11 +47,11 @@ window.NetworkMapPage = {
           x: -280,
           y: (idx - donors.length / 2) * 55,
           color: {
-            background: '#fee2e2',
-            border: '#c1121f',
-            highlight: { background: '#fca5a5', border: '#9b0e19' }
+            background: '#261215',
+            border: '#B3333F',
+            highlight: { background: '#B3333F', border: '#FFFFFF' }
           },
-          font: { color: '#0f172a', size: 13, face: 'system-ui' }
+          font: { color: '#FFFFFF', size: 13, face: 'Montserrat, sans-serif' }
         });
       });
 
@@ -64,11 +64,11 @@ window.NetworkMapPage = {
           x: 280,
           y: (idx - recipients.length / 2) * 55,
           color: {
-            background: '#e0e7ff',
-            border: '#3b82f6',
-            highlight: { background: '#bfdbfe', border: '#1d4ed8' }
+            background: '#1A1A1A',
+            border: '#FFFFFF',
+            highlight: { background: '#FFFFFF', border: '#FFFFFF' }
           },
-          font: { color: '#0f172a', size: 13, face: 'system-ui' }
+          font: { color: '#FFFFFF', size: 13, face: 'Montserrat, sans-serif' }
         });
       });
 
@@ -76,8 +76,8 @@ window.NetworkMapPage = {
         id: e.id,
         from: e.from,
         to: e.to,
-        color: { color: e.sameCity ? '#10b981' : '#cbd5e1', highlight: '#c1121f' },
-        width: e.sameCity ? 2.5 : 1.2,
+        color: { color: e.sameCity ? '#FFFFFF' : 'rgba(255,255,255,0.22)', highlight: '#B3333F' },
+        width: e.sameCity ? 2.2 : 1.0,
         dashes: !e.sameCity
       }));
 

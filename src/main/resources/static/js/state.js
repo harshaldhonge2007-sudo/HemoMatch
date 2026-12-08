@@ -1,14 +1,13 @@
 /**
  * Central State Management for HemoMatch
- * Persists theme and layer settings, and caches domain records.
+ * Persists layer settings and caches domain records.
  */
 
 window.AppState = {
-  theme: localStorage.getItem('hemomatch_theme') || 'light',
-  
+  theme: 'dark',
   layer: localStorage.getItem('hemomatch_layer') || 'user', // 'user' (Layer A) or 'math' (Layer B)
-  activeRoute: 'dashboard',
-  
+  activeRoute: 'home',
+
   donors: [],
   recipients: [],
   stats: null,
@@ -16,23 +15,20 @@ window.AppState = {
   listeners: [],
 
   init() {
-    this.applyTheme(this.theme);
+    this.applyTheme('dark');
     this.applyLayer(this.layer);
   },
 
-  setTheme(newTheme) {
-    this.theme = newTheme;
-    localStorage.setItem('hemomatch_theme', newTheme);
-    this.applyTheme(newTheme);
-    this.notify('theme', newTheme);
+  setTheme() {
+    this.applyTheme('dark');
   },
 
-  applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
+  applyTheme() {
+    document.documentElement.setAttribute('data-theme', 'dark');
   },
 
   toggleTheme() {
-    this.setTheme(this.theme === 'dark' ? 'light' : 'dark');
+    this.applyTheme('dark');
   },
 
   setLayer(newLayer) {

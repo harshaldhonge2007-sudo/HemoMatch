@@ -1,18 +1,30 @@
 /* ==========================================================================
-   HemoMatch — Purposeful Ledger Motion
-   Minimal, mechanical transitions only. Respects prefers-reduced-motion.
+   HemoMatch — Scroll & UI Motion Utilities
+   Respects prefers-reduced-motion. GPU-friendly transform & opacity only.
    ========================================================================== */
 
-/* Staggered Row Entrance */
-.stagger-in {
-  opacity: 0;
-  animation: ledgerSlideIn var(--duration-normal) var(--ease-ledger) forwards;
+/* Line-mask reveal helpers */
+.reveal-mask {
+  overflow: hidden;
+  display: block;
 }
 
-@keyframes ledgerSlideIn {
+.reveal-line {
+  display: block;
+  will-change: transform, opacity;
+}
+
+/* Subtle route entrance on functional pages */
+.view-route.active .view-header,
+.view-route.active .card,
+.view-route.active .ledger-stat-strip {
+  animation: routeFadeUp 0.36s var(--ease-out) both;
+}
+
+@keyframes routeFadeUp {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -20,34 +32,35 @@
   }
 }
 
-.stagger-1 { animation-delay: 35ms; }
-.stagger-2 { animation-delay: 70ms; }
-.stagger-3 { animation-delay: 105ms; }
-.stagger-4 { animation-delay: 140ms; }
-.stagger-5 { animation-delay: 175ms; }
-.stagger-6 { animation-delay: 210ms; }
-
-/* Specimen Vial Sequential Fill */
-@keyframes vialCellIn {
-  from {
-    opacity: 0;
-    transform: scaleY(0.2);
-  }
-  to {
-    opacity: 1;
-    transform: scaleY(1);
-  }
+.stagger-in {
+  opacity: 0;
+  animation: routeFadeUp 0.32s var(--ease-out) forwards;
 }
 
-.rack-cell.filled {
-  transform-origin: bottom center;
-  animation: vialCellIn var(--duration-fast) var(--ease-ledger) backwards;
+.stagger-1 { animation-delay: 40ms; }
+.stagger-2 { animation-delay: 80ms; }
+.stagger-3 { animation-delay: 120ms; }
+.stagger-4 { animation-delay: 160ms; }
+.stagger-5 { animation-delay: 200ms; }
+.stagger-6 { animation-delay: 240ms; }
+
+/* Dark Minimal Loading Skeleton */
+.skeleton {
+  background: linear-gradient(90deg, #1A1A1A 25%, #262626 50%, #1A1A1A 75%);
+  background-size: 200% 100%;
+  border-radius: var(--radius-sm);
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
 }
 
-/* Toast Mechanical Slide */
+@keyframes skeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Toast transitions */
 @keyframes toastSlideIn {
   from {
-    transform: translateY(10px);
+    transform: translateY(12px);
     opacity: 0;
   }
   to {
@@ -62,12 +75,12 @@
     opacity: 1;
   }
   to {
-    transform: translateY(-6px);
+    transform: translateY(-8px);
     opacity: 0;
   }
 }
 
-/* Accessibility: Reduced Motion */
+/* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -77,7 +90,7 @@
   }
 
   .stagger-in,
-  .rack-cell.filled {
+  .reveal-line {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
